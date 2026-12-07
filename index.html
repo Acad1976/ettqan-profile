@@ -1620,7 +1620,7 @@ try{localStorage.setItem('ettqan-theme',d?'dark':'light')}catch(e){}
    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,box=[],pad=Math.max(10,w*.02);
    E.forEach((e,k)=>{e.style.fontSize=fs[W[k][1]]+'px';const ew=e.offsetWidth,eh=fs[W[k][1]]*1.15;let ok=false;
     for(let n=0;n<600&&!ok;n++){const edge=k>3&&k%3==1&&n<300,x=edge?K.x-ew*(.35+rnd()*.3):pad+rnd()*(w-pad-ew*(k<11?.55:.4)),y=edge?K.t+eh*.6+rnd()*(K.b-K.t-eh*2.2):h*.08+rnd()*(h*.84-eh),r={x,y,w:ew,h:eh};
-     if(!(x+ew>K.x&&((y<K.t+eh*.4&&y+eh>K.t-eh*.4)||(y<K.b+eh*.4&&y+eh>K.b-eh*.4)||(x>K.x+20&&y+eh>K.t&&y<K.b)))&&box.every(b=>x+ew+pad<b.x||b.x+b.w+pad<x||y+eh+pad*.6<b.y||b.y+b.h+pad*.6<y)){box.push(r);e.style.left=x+'px';e.style.top=y+'px';e.style.display='';ok=true}}
+     if(!(x+ew>w-2&&!(y>K.t&&y+eh<K.b))&&!(x+ew>K.x&&((y<K.t+eh*.4&&y+eh>K.t-eh*.4)||(y<K.b+eh*.4&&y+eh>K.b-eh*.4)||(x>K.x+20&&y+eh>K.t&&y<K.b)))&&box.every(b=>x+ew+pad<b.x||b.x+b.w+pad<x||y+eh+pad*.6<b.y||b.y+b.h+pad*.6<y)){box.push(r);e.style.left=x+'px';e.style.top=y+'px';e.style.display='';ok=true}}
     if(!ok)e.style.display='none'})};
   const clp=()=>{const w=vd._w,h=vd._h;if(!w)return;const act=S.find(e=>e.classList.contains('act'))||S[0],el=act.querySelector('article')||act.querySelector('.values')||act,vr=wrap.getBoundingClientRect(),left=vd.getBoundingClientRect().left;
    const r=[...el.querySelectorAll(':scope > li')];const rs=r.length?r.map(x=>x.getBoundingClientRect()):[el.getBoundingClientRect()];
