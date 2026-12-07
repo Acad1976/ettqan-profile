@@ -954,11 +954,11 @@ html[data-theme=dark] nav.main a::after,html[data-theme=dark] .post-go::after{ba
 .shr .x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--head);cursor:pointer;display:grid;place-items:center}
 html[data-theme=dark] .shr{background:#1b2236;border-color:rgba(255,255,255,.12)}
 .shr{overflow:hidden;isolation:isolate}
-.shr .shr-sig{top:50%;right:auto;left:0;height:100%;translate:-50% -50%;opacity:.5}
+.shr .shr-sig{top:50%;right:auto;left:0;height:100%;translate:-50% -50%;opacity:.25}
 html[dir=ltr] .shr .shr-sig{left:auto;right:0;translate:50% -50%}
-html[data-theme=dark] .shr .shr-sig{opacity:.5}
+html[data-theme=dark] .shr .shr-sig{opacity:.25}
 html[data-theme=dark] .shr .shr-sig path[pathLength]{stroke:url(#sgs)}
-@media(max-width:760px){.shr .shr-sig{height:100%;opacity:.5}}
+@media(max-width:760px){.shr .shr-sig{height:100%;opacity:.25}}
 /* 3) side section dots */
 .sdots{position:fixed;z-index:60;inset-inline-end:clamp(14px,1.6vw,26px);top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
 @media(min-width:1100px){.sdots{display:flex}}
@@ -1714,7 +1714,7 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.play().catch(
 /* share */
 const d=document.getElementById('shr'),b=document.getElementById('t-share'),U=d.querySelector('.u').textContent,cp=document.getElementById('shr-copy'),nt=document.getElementById('shr-native');
 /* share card: half-visible gold mark on the left edge, like the closing */
-{const o=document.querySelector('.sig-draw');if(o){const m=o.cloneNode(true);m.setAttribute('class','cl-sig shr-sig');m.innerHTML=m.innerHTML.replace(/id="sg"/,'id="sgs"').replace(/url\(#sg\)/g,'url(#sgs)');m.querySelector('.sig-fill')?.remove();d.prepend(m);window.__sigAnim&&window.__sigAnim(m)}}
+{const o=document.querySelector('.sig-draw');if(o){const m=o.cloneNode(true);m.setAttribute('class','cl-sig shr-sig');m.innerHTML=m.innerHTML.replace(/id="sg"/,'id="sgs"').replace(/url\(#sg\)/g,'url(#sgs)');m.querySelector('.sig-fill')?.remove();d.prepend(m)}}
 const canNative=!!navigator.share&&matchMedia('(pointer:coarse)').matches;
 if(navigator.share)nt.hidden=false;
 b.addEventListener('click',()=>{if(canNative){navigator.share({title:document.title,url:U}).catch(()=>{});return}d.showModal()});
