@@ -716,6 +716,10 @@ html.cur-on dialog button,html.cur-on dialog a{cursor:pointer!important}
 .cur.img{width:84px;height:84px;margin:-42px 0 0 -42px;background:rgba(32,41,64,.25);border-color:#fff;backdrop-filter:blur(2px)}
 .cur.down{scale:.85}
 
+/* vision band: words video on the free side */
+.vm-vid{position:absolute;top:50%;left:calc(64px - (100vw - 100%)/2);width:calc(100% - var(--pad) - 1100px - clamp(24px,3vw,56px) + (100vw - 100%)/2 - 64px);aspect-ratio:1100/560;translate:0 -38%;pointer-events:none;z-index:-1}
+.vm-vid video{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+html[data-theme=dark] .vm-vid video{filter:invert(1);mix-blend-mode:screen;opacity:.8}
 /* pinned vision → mission → values */
 .vm-band.pin{height:340vh;padding:0;overflow:clip}
 .vm-band.pin>.wrap{position:sticky;top:76px;height:calc(100vh - 76px);display:flex;flex-direction:column;justify-content:center}
@@ -1607,6 +1611,8 @@ try{localStorage.setItem('ettqan-theme',d?'dark':'light')}catch(e){}
  const steps=document.createElement('div');steps.className='steps';steps.setAttribute('role','group');
  ['الرؤية','الرسالة','القيم'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const top=band.getBoundingClientRect().top+scrollY,len=band.offsetHeight-innerHeight;scrollTo({top:top+len*(i+.5)/3,behavior:'smooth'})};steps.append(b)});
  wrap.append(st,steps);band.classList.add('pin');
+ {const vd=document.createElement('div');vd.className='vm-vid';vd.setAttribute('aria-hidden','true');vd.innerHTML='<video src="img/words-anim.mp4" muted loop playsinline preload="metadata"></video>';wrap.append(vd);const v=vd.firstChild;if(vd.offsetWidth<340){vd.remove();v.removeAttribute('src')}else
+  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.play().catch(()=>{})}else{v.pause()}}),{threshold:.3}).observe(wrap)}
  const B=[...steps.children];let cur=-1;
  const up=()=>{const r=band.getBoundingClientRect(),len=band.offsetHeight-innerHeight,p=Math.max(0,Math.min(1,-r.top/len)),k=Math.min(2,Math.floor(p*3));
   B.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,p*3-i)).toFixed(3)));
