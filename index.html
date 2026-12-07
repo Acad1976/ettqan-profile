@@ -717,7 +717,8 @@ html.cur-on dialog button,html.cur-on dialog a{cursor:pointer!important}
 .cur.down{scale:.85}
 
 /* vision band: animated words on the free side */
-.vm-vid{position:absolute;top:0;bottom:0;left:calc(56px - (100vw - 100%)/2);pointer-events:none;z-index:-1;opacity:.5}
+.vm-vid{position:absolute;top:0;bottom:0;left:calc(56px - (100vw - 100%)/2);pointer-events:none;z-index:-1;opacity:.5;transition:opacity .7s ease}
+.vm-band:has(.stg:nth-child(3).act) .vm-vid{opacity:0}
 .vm-vid span{position:absolute;white-space:nowrap;font-family:"Thmanyah Sans",Tahoma,sans-serif;font-weight:400;line-height:1;color:var(--head);opacity:0;will-change:opacity,transform}
 html[data-theme=dark] .vm-vid span{color:#e9ecf3}
 /* pinned vision → mission → values */
@@ -1615,7 +1616,7 @@ try{localStorage.setItem('ettqan-theme',d?'dark':'light')}catch(e){}
   const vd=document.createElement('div');vd.className='vm-vid';vd.setAttribute('aria-hidden','true');
   vd.innerHTML=W.map(([t])=>`<span>${t}</span>`).join('');wrap.append(vd);const E=[...vd.children];
   const lay=()=>{const cr=S[0].querySelector('article').getBoundingClientRect(),vr=wrap.getBoundingClientRect(),left=vd.getBoundingClientRect().left;
-   const w=Math.max(0,cr.left+Math.min(110,cr.width*.1)-left),h=vr.height;vd.style.width=w+'px';if(w<360){vd.hidden=true;return}vd.hidden=false;
+   const w=Math.max(0,cr.left+Math.min(110,cr.width*.1)-left),h=vr.height;vd.style.width=w+'px';if(w<360){vd.hidden=true;return}vd.hidden=false;const cx=cr.left-left,c0=cr.top-vr.top,c1=cr.bottom-vr.top;vd.style.clipPath=`polygon(0 0,${w}px 0,${w}px ${c0}px,${cx}px ${c0}px,${cx}px ${c1}px,${w}px ${c1}px,${w}px ${h}px,0 ${h}px)`;
    const fs=[.026,.038,.052,.078].map(k=>Math.max(13,Math.round(Math.min(w*2.2,h*1.4)*k/1.4)));
    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,box=[],pad=Math.max(10,w*.02);
    E.forEach((e,k)=>{e.style.fontSize=fs[W[k][1]]+'px';const ew=e.offsetWidth,eh=fs[W[k][1]]*1.15;let ok=false;
