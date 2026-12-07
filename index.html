@@ -718,7 +718,6 @@ html.cur-on dialog button,html.cur-on dialog a{cursor:pointer!important}
 
 /* vision band: animated words on the free side */
 .vm-vid{position:absolute;top:0;bottom:0;left:calc(56px - (100vw - 100%)/2);pointer-events:none;z-index:-1;opacity:.5;transition:opacity .7s ease}
-.vm-band:has(.stg:nth-child(3).act) .vm-vid{opacity:0}
 .vm-vid span{position:absolute;white-space:nowrap;font-family:"Thmanyah Sans",Tahoma,sans-serif;font-weight:400;line-height:1;color:var(--head);opacity:0;will-change:opacity,transform}
 html[data-theme=dark] .vm-vid span{color:#e9ecf3}
 /* pinned vision → mission → values */
@@ -1612,21 +1611,26 @@ try{localStorage.setItem('ettqan-theme',d?'dark':'light')}catch(e){}
  const steps=document.createElement('div');steps.className='steps';steps.setAttribute('role','group');
  ['الرؤية','الرسالة','القيم'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const top=band.getBoundingClientRect().top+scrollY,len=band.offsetHeight-innerHeight;scrollTo({top:top+len*(i+.5)/3,behavior:'smooth'})};steps.append(b)});
  wrap.append(st,steps);band.classList.add('pin');
- {const W=[["تمكين",3],["تميّز",3],["أثر",3],["ريادة",2],["موثوقية",2],["معرفة",2],["جودة",2],["استدامة",2],["معايير",2],["احترافية",2],["شراكة",2],["منهجية",1],["خبرة",1],["تطوير",1],["قدرات",1],["أداء",1],["تطبيق",1],["نزاهة",1],["كفاءة",1],["ابتكار",1],["قيادة",1],["تخطيط",1],["حوكمة",0],["مرونة",0],["التزام",0],["تدريب",0],["استشارات",0],["اعتماد",0],["شفافية",0],["مسؤولية",0]];
+ {const W=[["تمكين",3],["تميّز",3],["أثر",3],["ريادة",2],["موثوقية",2],["معرفة",2],["جودة",2],["استدامة",2],["معايير",2],["احترافية",2],["شراكة",2],["منهجية",1],["خبرة",1],["تطوير",1],["قدرات",1],["نزاهة",1],["ابتكار",1],["قيادة",1]];
   const vd=document.createElement('div');vd.className='vm-vid';vd.setAttribute('aria-hidden','true');
   vd.innerHTML=W.map(([t])=>`<span>${t}</span>`).join('');wrap.append(vd);const E=[...vd.children];
-  const lay=()=>{const cr=S[0].querySelector('article').getBoundingClientRect(),vr=wrap.getBoundingClientRect(),left=vd.getBoundingClientRect().left;
-   const w=Math.max(0,cr.left+Math.min(110,cr.width*.1)-left),h=vr.height;vd.style.width=w+'px';if(w<360){vd.hidden=true;return}vd.hidden=false;const cx=cr.left-left,c0=cr.top-vr.top,c1=cr.bottom-vr.top;vd.style.clipPath=`polygon(0 0,${w}px 0,${w}px ${c0}px,${cx}px ${c0}px,${cx}px ${c1}px,${w}px ${c1}px,${w}px ${h}px,0 ${h}px)`;
+  const lay=()=>{const g=S[0].style.cssText;S[0].style.transition='none';S[0].style.transform='none';const cr=S[0].querySelector('article').getBoundingClientRect();S[0].style.cssText=g;const vr=wrap.getBoundingClientRect(),left=vd.getBoundingClientRect().left;
+   const w=Math.max(0,cr.left+Math.min(110,cr.width*.1)-left),h=vr.height;vd.style.width=w+'px';if(w<360){vd.hidden=true;return}vd.hidden=false;vd._w=w;vd._h=h;clp();const K={x:cr.left-left,t:cr.top-vr.top,b:cr.bottom-vr.top};
    const fs=[.026,.038,.052,.078].map(k=>Math.max(13,Math.round(Math.min(w*2.2,h*1.4)*k/1.4)));
    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,box=[],pad=Math.max(10,w*.02);
    E.forEach((e,k)=>{e.style.fontSize=fs[W[k][1]]+'px';const ew=e.offsetWidth,eh=fs[W[k][1]]*1.15;let ok=false;
-    for(let n=0;n<600&&!ok;n++){const x=pad+rnd()*(w-pad-ew*(k<11?.55:.4)),y=h*.08+rnd()*(h*.84-eh),r={x,y,w:ew,h:eh};
-     if(box.every(b=>x+ew+pad<b.x||b.x+b.w+pad<x||y+eh+pad*.6<b.y||b.y+b.h+pad*.6<y)){box.push(r);e.style.left=x+'px';e.style.top=y+'px';e.style.display='';ok=true}}
+    for(let n=0;n<600&&!ok;n++){const edge=k>3&&k%3==1&&n<300,x=edge?K.x-ew*(.35+rnd()*.3):pad+rnd()*(w-pad-ew*(k<11?.55:.4)),y=edge?K.t+eh*.6+rnd()*(K.b-K.t-eh*2.2):h*.08+rnd()*(h*.84-eh),r={x,y,w:ew,h:eh};
+     if(!(x+ew>K.x&&((y<K.t+eh*.4&&y+eh>K.t-eh*.4)||(y<K.b+eh*.4&&y+eh>K.b-eh*.4)||(x>K.x+20&&y+eh>K.t&&y<K.b)))&&box.every(b=>x+ew+pad<b.x||b.x+b.w+pad<x||y+eh+pad*.6<b.y||b.y+b.h+pad*.6<y)){box.push(r);e.style.left=x+'px';e.style.top=y+'px';e.style.display='';ok=true}}
     if(!ok)e.style.display='none'})};
+  const clp=()=>{const w=vd._w,h=vd._h;if(!w)return;const act=S.find(e=>e.classList.contains('act'))||S[0],el=act.querySelector('article')||act.querySelector('.values')||act,vr=wrap.getBoundingClientRect(),left=vd.getBoundingClientRect().left;
+   const r=[...el.querySelectorAll(':scope > li')];const rs=r.length?r.map(x=>x.getBoundingClientRect()):[el.getBoundingClientRect()];
+   const c0=Math.min(...rs.map(q=>q.top))-vr.top,c1=Math.max(...rs.map(q=>q.bottom))-vr.top,cx=Math.min(...rs.map(q=>q.left))-left;
+   vd.style.clipPath=`polygon(0 0,${w}px 0,${w}px ${c0}px,${cx}px ${c0}px,${cx}px ${c1}px,${w}px ${c1}px,${w}px ${h}px,0 ${h}px)`};
+  new MutationObserver(()=>{setTimeout(clp,60);setTimeout(clp,1000)}).observe(st,{attributes:true,subtree:true,attributeFilter:['class']});
   lay();addEventListener('resize',lay);document.fonts&&document.fonts.ready.then(lay);
-  const n=E.length,T=15000,st=200,gap=Math.round(6800/n),fin=1800,hold=10000,outGap=Math.round(1600/n),fout=1500,ez='cubic-bezier(.25,.1,.25,1)';
+  const n=E.length,T=15000,s0=200,gap=Math.round(6800/n),fin=1800,hold=10000,outGap=Math.round(1600/n),fout=1500,ez='cubic-bezier(.25,.1,.25,1)';
   const ord=E.map((e,k)=>k).sort((a,b)=>((a*11)%n)-((b*11)%n));
-  const A=ord.map((idx,k)=>{const a=st+k*gap,b=a+fin,c=hold+k*outGap,d=c+fout;
+  const A=ord.map((idx,k)=>{const a=s0+k*gap,b=a+fin,c=hold+k*outGap,d=c+fout;
    return E[idx].animate([{opacity:0,transform:'translateY(10px) scale(.97)',offset:0},{opacity:0,transform:'translateY(10px) scale(.97)',offset:a/T,easing:ez},{opacity:1,transform:'none',offset:b/T},{opacity:1,transform:'none',offset:c/T,easing:'ease-in'},{opacity:0,transform:'translateY(-6px)',offset:d/T},{opacity:0,transform:'translateY(-6px)',offset:1}],{duration:T,iterations:Infinity})});
   A.forEach(a=>a.pause());
   new IntersectionObserver(es=>es.forEach(e=>A.forEach(a=>e.isIntersecting?a.play():a.pause())),{threshold:.3}).observe(wrap)}
