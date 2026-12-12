@@ -161,6 +161,7 @@
  $i('lg-in').addEventListener('submit',e=>{e.preventDefault();const f=e.target,em=f.e.value.trim(),pw=f.p.value,digits=em.replace(/\D/g,'').slice(-8);
   let ok=setErr(f.e,!em?t('أدخل بريدك الإلكتروني أو رقم هاتفك.','Enter your email or phone number.'):(!EM.test(em)&&!PH.test(digits)?t('تأكد من البريد الإلكتروني أو رقم الهاتف.','Check the email or phone number.'):''));
   ok=setErr(f.p,!pw?t('أدخل كلمة المرور.','Enter your password.'):'')&&ok;if(!ok){f.querySelector('[aria-invalid=true]').focus();return}
+  /*DEMO*/
   const prev=ST.prev&&(ST.prev.e===em||ST.prev.ph===digits)?ST.prev:null;
   ST.u=prev||{n:EM.test(em)?em.split('@')[0].replace(/[._-]+/g,' '):t('طالب إتقان','Ettqan learner'),e:EM.test(em)?em:'',ph:EM.test(em)?'':digits};f.reset();signed()});
  $i('lg-up').addEventListener('submit',e=>{e.preventDefault();const f=e.target;let ok=true;
