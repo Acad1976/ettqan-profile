@@ -1228,32 +1228,8 @@ body:has(#vab) .demo{bottom:56px}
 
 </style>
 </head>
-<body><div id="adm-gate" role="dialog" aria-modal="true" aria-labelledby="ag-h" dir="rtl"><style>
-#adm-gate{position:fixed;inset:0;z-index:99999;background:#202940;display:grid;place-items:center;padding:20px;font-family:var(--n),"IBM Plex Sans Arabic",Tahoma,sans-serif}
-#adm-gate form{width:min(420px,100%);background:#fff;border-radius:20px;padding:32px;display:grid;gap:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
-#adm-gate img{height:44px;width:auto;justify-self:start;filter:invert(1) sepia(1) saturate(3) hue-rotate(5deg) brightness(.75)}
-#adm-gate h1{font:700 1.5rem/1.3 var(--h),var(--n),sans-serif;color:#202940;margin:0}
-#adm-gate p{margin:0;color:#5d6477;font-size:.92rem;line-height:1.7}
-#adm-gate label{font-weight:600;color:#1d2333;font-size:.9rem;display:grid;gap:6px}
-#adm-gate input{height:48px;border:1px solid #e7e1d6;border-radius:10px;padding:0 14px;font:1rem inherit;direction:ltr;color:#1d2333;background:#fff}
-#adm-gate input:focus{outline:2px solid #b58849;outline-offset:1px}
-#adm-gate button{height:50px;border:0;border-radius:10px;background:#b58849;color:#fff;font:700 1rem inherit;cursor:pointer}
-#adm-gate .er{color:#b42318;font-size:.88rem;min-height:1.2em}
-#adm-gate small{color:#5d6477;font-size:.8rem;text-align:center}#adm-gate small a{color:#8a6633}
-</style><form id="ag-f" novalidate><img id="ag-logo" alt="إتقان"><h1 id="ag-h">لوحة تحكم إتقان</h1><p>دخول المشرفين فقط.</p>
-<label>البريد الإلكتروني<input id="ag-e" type="email" autocomplete="username" required></label>
-<label>كلمة المرور<input id="ag-p" type="password" autocomplete="current-password" required></label>
-<span class="er" id="ag-er" role="alert"></span><button type="submit">دخول</button><small>نسخة تجريبية للعرض. <a href="../">موقع الطالب</a></small></form>
-<script>(()=>{const g=document.getElementById('adm-gate'),E='admin@ettqan.demo',HS='4a3539843d991c32c6597a2857a38d39121f34f0e49b5ff87686b6d7e35861f8';
-try{if(sessionStorage.getItem('etq-adm')==='1'){g.remove();return}}catch(e){}
-document.documentElement.style.overflow='hidden';
-addEventListener('DOMContentLoaded',()=>{try{document.getElementById('ag-logo').src=LOGO_W}catch(e){document.getElementById('ag-logo').remove()}document.getElementById('ag-e').focus()});
-document.getElementById('ag-f').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ag-er'),em=document.getElementById('ag-e').value.trim().toLowerCase(),pw=document.getElementById('ag-p').value;
- if(!em||!pw){er.textContent='أدخل البريد وكلمة المرور.';return}
- let h='';try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){er.textContent='افتح اللوحة من رابط https.';return}
- if(em!==E||h!==HS){er.textContent='البريد أو كلمة المرور غير صحيحة.';document.getElementById('ag-p').select();return}
- try{sessionStorage.setItem('etq-adm','1')}catch(x){}document.documentElement.style.overflow='';g.remove()})})();</script></div>
-
+<body><div id="adm-gate" aria-hidden="true" style="position:fixed;inset:0;z-index:99999;background:#202940"></div><script>(()=>{let ok=false;try{ok=sessionStorage.getItem('etq-adm')==='1'}catch(e){}if(ok){document.getElementById('adm-gate').remove();return}location.replace('../#login')})();
+addEventListener('click',e=>{const b=e.target.closest('[data-a="signOut"],[data-a="toStudent"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.a==='signOut'){try{sessionStorage.removeItem('etq-adm')}catch(x){}location.href='../#login'}else location.href='../'},true);</script>
 <div id="adm" class="app"></div>
 <div id="sroot" class="sapp hide"></div>
 <div class="modal" id="modal"><form class="box" id="mf" novalidate></form></div>
