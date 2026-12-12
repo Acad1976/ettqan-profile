@@ -405,3 +405,21 @@ html[data-theme=dark] .qz-wm{filter:invert(1)}
 @media(max-width:900px){.qz-wrap{grid-template-columns:1fr}.qz-map{position:static;order:-1}.qz-map ol{grid-template-columns:repeat(10,1fr)}.qz-lg{grid-auto-flow:column}.qz-top{grid-template-columns:auto 1fr}.qz-tools{grid-column:1/-1}}
 html[data-theme=dark] .qz-tb.on{background:rgba(217,164,65,.15);color:#e6c98f}
 html[data-theme=dark] .qz-map button.ans{background:var(--gold);border-color:var(--gold);color:#1b2236}
+/* v5: avatar photo, toggles in student pages, text direction */
+.acct.in i,.ac-hd i,.ap-pic i{overflow:hidden}
+.acct.in i img,.ac-hd i img,.ap-pic i img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-pic{display:flex;gap:16px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ap-pic>i{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;background:#202940;color:#e6c98f;font-style:normal;font-size:2rem;font-weight:700;border:2px solid rgba(181,136,73,.55)}
+.ap-pic>div{display:grid;gap:6px}.ap-pic b{color:var(--head)}.ap-pic .muted{font-size:.85rem}
+.ap-pic .err{color:#b42318;font-size:.85rem}.ap-pic .err:empty{display:none}
+.ap-up{position:relative;cursor:pointer}.ap-up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.ap-up:focus-within{outline:2px solid var(--gold-ink);outline-offset:2px}
+.gp-tgs{display:flex;gap:6px}
+.gp-tg{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--white);color:var(--head);display:grid;place-items:center;cursor:pointer;font:700 .85rem "Jeko","Thmanyah Sans",sans-serif}
+.gp-tg svg{width:18px;height:18px}
+@media(hover:hover){.gp-tg:hover{border-color:var(--gold);color:var(--gold-ink)}}
+.ln-list [dir=auto],.cp-acc [dir=auto],.ah-today [dir=auto],.cl-day [dir=auto]{text-align:start}
+@media(max-width:600px){.gp-tg{width:38px;height:38px}.gp-back span{display:none}}
+.lg-msg.bad{color:#b42318;background:rgba(180,35,24,.06);border-color:rgba(180,35,24,.25)}
+.ac-inv .rf{color:#8a5a00;background:rgba(217,164,65,.14);border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.cp-hero img[src$="logo-gold.webp"],.cc-cov img[src$="logo-gold.webp"],.ac-courses img[src$="logo-gold.webp"],.ah-cont>img[src$="logo-gold.webp"],.ck-sum img[src$="logo-gold.webp"]{object-fit:contain;padding:8%;background:#202940}

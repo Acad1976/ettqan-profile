@@ -1,6 +1,6 @@
 import re,json,sys
 p=sys.argv[1];s=open(p,encoding='utf8').read()
-css=open('/tmp/crs/crs.css').read()+open('/tmp/crs/crs2.css').read();sec=open('/tmp/crs/sec.html').read();pages=open('/tmp/crs/pages.html').read();js=open('/tmp/crs/crs.js').read().replace('/*DATA*/',open('/tmp/crs/data.js').read()).replace('/*DEMO*/',open('/tmp/crs/demo-login.js').read() if __import__('os').environ.get('DEMO') else '')
+css=open('/tmp/crs/crs.css').read()+open('/tmp/crs/crs2.css').read();sec=open('/tmp/crs/sec.html').read();pages=open('/tmp/crs/pages.html').read();js=open('/tmp/crs/crs.js').read().replace('/*DATA*/',open('/tmp/crs/data.js').read()).replace('/*DEMO0*/',"if(ST.u&&String(ST.u.e).toLowerCase()==='admin@ettqan.demo'){ST.u=null;if(ST.prev&&String(ST.prev.e).toLowerCase()==='admin@ettqan.demo')ST.prev=null;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}" if __import__('os').environ.get('DEMO') else '').replace('/*BRIDGE*/',open('/tmp/crs/bridge.js').read() if __import__('os').environ.get('DEMO') else '').replace('/*DEMO*/',open('/tmp/crs/demo-login.js').read() if __import__('os').environ.get('DEMO') else '')
 def rep(a,b,cnt=1):
     global s
     assert s.count(a)>=1,('missing',a[:80])
