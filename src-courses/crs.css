@@ -169,3 +169,8 @@ html[data-theme=dark] .lg-side{background:#161d30}
 .cp-hero h2{font-family:"Jeko","Thmanyah Sans",sans-serif;font-weight:600;letter-spacing:-.01em}
 .cp-badge,.cc-top img,.crs-soon a img,.lg-ctx img{border-radius:50%}
 .acct span{white-space:nowrap}
+.lg-sig{position:absolute;left:0;bottom:0;height:72%;width:auto;translate:-48% 34%;overflow:visible;opacity:.32;z-index:-1;pointer-events:none}
+.lg-sig path[pathLength]{stroke:#fff!important;stroke-width:1.4px;vector-effect:non-scaling-stroke}
+.lg-side h2{margin-top:0}
+.lg-side{justify-content:flex-start}
+.lg-why li{font-size:1.02rem}

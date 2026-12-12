@@ -1,6 +1,6 @@
 import re,json,sys
 p=sys.argv[1];s=open(p,encoding='utf8').read()
-css=open('/tmp/crs/crs.css').read();sec=open('/tmp/crs/sec.html').read();pages=open('/tmp/crs/pages.html').read();js=open('/tmp/crs/crs.js').read()
+css=open('/tmp/crs/crs.css').read()+open('/tmp/crs/crs2.css').read();sec=open('/tmp/crs/sec.html').read();pages=open('/tmp/crs/pages.html').read();js=open('/tmp/crs/crs.js').read().replace('/*DATA*/',open('/tmp/crs/data.js').read())
 def rep(a,b,cnt=1):
     global s
     assert s.count(a)>=1,('missing',a[:80])
@@ -28,12 +28,15 @@ D={"نطوّر الكيان عبر تمكين الإنسان":"Developing organi
 "العودة إلى الدورات":"Back to courses","ماذا ستتعلم":"What you will learn","محتوى الدورة":"Course content","المدرب":"Instructor","ما تشمله الدورة":"What is included","التسجيل في الدورة":"Enrol in the course",
 "الدورة السابقة":"Previous course","الدورة التالية":"Next course","تنقل بين الدورات":"Course navigation","العودة إلى الموقع":"Back to the site",
 "دوراتك ودروسك في مكان واحد، تكمل من حيث توقفت.":"Your courses and lessons in one place. Pick up where you left off.","شهاداتك محفوظة ويمكن التحقق منها.":"Your certificates are saved and verifiable.","فواتيرك ومدفوعاتك عبر أموال باي.":"Your invoices and payments through Amwal Pay.",
-"حساب الطالب":"Student account","إنشاء حساب":"Create account","أهلاً بعودتك":"Welcome back","سجّل دخولك لمتابعة دوراتك.":"Sign in to continue your courses.",
+"انضم إلى أكثر من 10,000 متدرب طوّروا مسيرتهم مع إتقان.":"Join more than 10,000 learners who grew their careers with Ettqan.","شهادتك الدولية تبدأ بخطوة، ونحن معك حتى يوم الاختبار.":"Your international certificate starts with one step, and we are with you until exam day.","خبرة أكثر من 25 سنة في إدارة المشاريع، بين يديك.":"Over 25 years of project management experience, in your hands.","حساب الطالب":"Student account","إنشاء حساب":"Create account","أهلاً بعودتك":"Welcome back","سجّل دخولك لمتابعة دوراتك.":"Sign in to continue your courses.",
 "البريد الإلكتروني أو رقم الهاتف":"Email or phone number","كلمة المرور":"Password","إظهار كلمة المرور":"Show password","تذكرني":"Remember me","نسيت كلمة المرور؟":"Forgot password?",
 "ما عندك حساب؟":"No account yet?","أنشئ حساباً":"Create one","إنشاء حساب جديد":"Create a new account","حساب واحد لكل دوراتك وشهاداتك.":"One account for all your courses and certificates.",
 "الاسم الكامل":"Full name","كما تريده أن يظهر في الشهادة":"As it should appear on your certificate","البريد الإلكتروني":"Email","رقم الهاتف":"Phone number","8 أحرف على الأقل":"At least 8 characters",
 "أوافق على شروط الاستخدام وسياسة الخصوصية":"I agree to the terms of use and privacy policy","إنشاء الحساب":"Create account","عندك حساب؟":"Have an account?","سجّل دخولك":"Sign in","قريباً":"Soon"}
 rep('const H=document.documentElement,D={','const H=document.documentElement,D={'+json.dumps(D,ensure_ascii=False)[1:-1]+',')
+# 7b remove magnetic buttons
+a=s.index(" if(FINE){const sel='.btn,.pd-go,.gp-back,.btt';");b=s.index("{passive:true});\n",a);b=s.index("\n",s.index("pointerleave",b))+1
+s=s[:a]+s[b:]
 # 8 js before closing body
 k=s.rindex('</body>');s=s[:k]+'<script>\n'+js+'\n</script>\n'+s[k:]
 open(p,'w',encoding='utf8').write(s);print('patched')
