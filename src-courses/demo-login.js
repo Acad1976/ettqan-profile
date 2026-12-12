@@ -1,4 +1,6 @@
-{const DS={e:'student@ettqan.demo',h:'0905b8591a8468964d160b87e0b879dd3bd84d826b303da078c825539aeff9d1'};
+{const DA={e:'admin@ettqan.demo',h:'4a3539843d991c32c6597a2857a38d39121f34f0e49b5ff87686b6d7e35861f8'},DS={e:'student@ettqan.demo',h:'0905b8591a8468964d160b87e0b879dd3bd84d826b303da078c825539aeff9d1'};
+  const sha=v=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''));
+  if(em.toLowerCase()===DA.e){if(!(window.crypto&&crypto.subtle)){setErr(f.p,t('افتح الموقع من رابط https.','Open the site over https.'));return}sha(pw).then(h=>{if(h!==DA.h){setErr(f.p,t('كلمة المرور غير صحيحة.','Wrong password.'));f.p.focus();return}try{sessionStorage.setItem('etq-adm','1')}catch(x){}f.reset();location.href='admin/'});return}
   if(em.toLowerCase()===DS.e){const go=h=>{if(h!==DS.h){setErr(f.p,t('كلمة المرور غير صحيحة.','Wrong password.'));f.p.focus();return}
    const N=Date.now(),D=864e5,dd=n=>{const x=new Date(N+n*D);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
    const u={n:'خالد سالم الحارثي',e:DS.e,ph:'91234567'};
