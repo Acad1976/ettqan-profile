@@ -1168,9 +1168,9 @@ html[data-theme=dark] .acct.in i{background:var(--gold);color:#1b2236}
 .crs-card h3{font-size:1.15rem;line-height:1.5;color:var(--head)}
 .crs-card p{color:var(--mute);font-size:.93rem;line-height:1.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cc-meta{display:flex;flex-wrap:wrap;gap:8px 16px;grid-template-columns:none;padding-top:10px;border-top:1px dashed var(--line);font-size:.86rem}
-.pr{display:flex;align-items:baseline;gap:8px}
-.pr b{font-size:1.5rem;font-weight:800;color:var(--head);line-height:1}
-.pr s{color:var(--mute);font-size:.95rem}
+.crs-pr{display:flex;align-items:baseline;gap:8px}
+.crs-pr b{font-size:1.5rem;font-weight:800;color:var(--head);line-height:1}
+.crs-pr s{color:var(--mute);font-size:.95rem}
 .cc-foot{padding-top:12px}
 /* course page */
 .cp-hw{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important}
@@ -1265,7 +1265,7 @@ html[data-theme=dark] .kpage,html[data-theme=dark] .npage,html[data-theme=dark] 
 .ck-sum .tot dd{font-size:1.4rem;font-weight:800}
 .ck-sum .btn svg{width:18px;height:18px}
 .ck-sum .btn:disabled{opacity:.8;cursor:progress}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spn .8s linear infinite}
+.ck-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spn .8s linear infinite}
 @keyframes spn{to{transform:rotate(360deg)}}
 .ck-ok{text-align:center;padding-block:clamp(48px,8vw,110px);display:grid;justify-items:center;gap:14px}
 .ok-ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(46,125,90,.12);color:#2e7d5a;animation:cpin .7s cubic-bezier(.22,1,.36,1) both}
@@ -1325,7 +1325,12 @@ html[data-theme=dark] .kpage,html[data-theme=dark] .npage,html[data-theme=dark] 
 .ct-foot b{color:#8a6633}
 .ct-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .ct-acts svg{width:18px;height:18px}
-@media print{body>*:not(#cert-page){display:none!important}#cert-page{position:static!important;overflow:visible!important}#cert-page .gp-bar,.ct-acts,.ct .ln-msg{display:none!important}.ct-paper{box-shadow:none;width:100%}}
+@page{size:A4 landscape;margin:0}
+#print-cert{display:none}
+@media print{html.cert-print,html.cert-print body{overflow:visible!important;height:auto!important;background:#fff!important;margin:0!important;padding:0!important}
+ html.cert-print body>*:not(#print-cert){display:none!important}
+ html.cert-print #print-cert{display:block!important}
+ #print-cert .ct-paper{box-shadow:none!important;width:297mm!important;height:209mm!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid}}
 /* account */
 .ac{padding-block:clamp(28px,4vw,56px)}
 .ac-hd{display:flex;gap:16px;align-items:center;margin-bottom:clamp(20px,3vw,32px)}
@@ -1367,8 +1372,8 @@ html[data-theme=dark] .kpage,html[data-theme=dark] .npage,html[data-theme=dark] 
 /* v3: overview, study plan, exams, quiz, verify, forgot, OMR */
 .nw{white-space:nowrap}
 .vpage{background:var(--soft)}html[data-theme=dark] .vpage{background:#1b2338}
-.pr small.omr{flex-basis:100%;font-size:.8rem;color:var(--mute);margin-top:2px}
-.cc-foot{align-items:flex-end}.pr{flex-wrap:wrap}
+.crs-pr small.omr{flex-basis:100%;font-size:.8rem;color:var(--mute);margin-top:2px}
+.cc-foot{align-items:flex-end}.crs-pr{flex-wrap:wrap}
 .cp-omr{font-size:.86rem;color:var(--mute);margin-top:-4px}
 .ck-sum dl div.omr{border-bottom:0;font-size:.85rem}.ck-sum dl div.omr dt{color:var(--mute)}.ck-sum dl div.omr dd{color:var(--gold-ink)}
 .ac-inv small.omr{display:block;font-size:.78rem;color:var(--mute)}
@@ -2510,7 +2515,7 @@ document.fonts.ready.then(fit);addEventListener('resize',fit);
   if(c.soon){const s=document.createElement('span');s.className='soon';s.textContent='قريباً';li.appendChild(s)}});
  /* ---------- section ---------- */
  let F='all';
- const price=c=>`<span class="pr"><b>${usd(c.price)}</b>${c.old>c.price?`<s>${usd(c.old)}</s>`:''}<small class="omr">≈ ${omr(c.price)}</small></span>`;
+ const price=c=>`<span class="crs-pr"><b>${usd(c.price)}</b>${c.old>c.price?`<s>${usd(c.old)}</s>`:''}<small class="omr">≈ ${omr(c.price)}</small></span>`;
  const card=c=>`<li class="crs-card"><div class="cc-cov"><img src="${cover(c)}" alt="" loading="lazy" decoding="async">${c.old>c.price?`<span class="cc-off" dir="ltr">-${off(c)}%</span>`:''}${owns(c.k)?`<span class="cc-own">${t('مشترك','Enrolled')}</span>`:''}</div>
   <div class="cc-body"><span class="cc-cat">${bd(c.sub[L()])}</span><h3>${bd(nm(c))}</h3><p>${esc(c.s[L()])}</p>
   <ul class="cc-meta"><li>${IC.book}${c.lec} ${t('درساً','lessons')}</li><li>${IC.clock}${c.h} ${t('ساعة','hours')}</li><li>${IC.users}${fmt(c.stu)} ${t('طالب','students')}</li></ul>
@@ -2578,7 +2583,7 @@ document.fonts.ready.then(fit);addEventListener('resize',fit);
     <p class="cp-note">${t('بالضغط على ادفع فأنت توافق على شروط الاستخدام وسياسة الاسترجاع.','By paying you agree to the terms of use and refund policy.')}</p></aside></div>`;return true};
  PG.checkout.addEventListener('click',e=>{const k=PG.checkout.dataset.k,c=BY[k];
   if(e.target.closest('#ck-apply')){$i('ck-cpn').value.trim()?PG.checkout.querySelector('.ck-cpm').textContent=t('الكوبون غير صالح أو منتهي. الكوبونات تتفعّل مع التشغيل الفعلي.','This coupon is not valid. Coupons go live with the real launch.'):$i('ck-cpn').focus();return}
-  const b=e.target.closest('#ck-pay');if(!b||b.disabled)return;b.disabled=true;b.innerHTML=`<span class="spin" aria-hidden="true"></span>${t('جارٍ الدفع عبر أموال باي...','Paying with Amwal Pay...')}`;
+  const b=e.target.closest('#ck-pay');if(!b||b.disabled)return;b.disabled=true;b.innerHTML=`<span class="ck-spin" aria-hidden="true"></span>${t('جارٍ الدفع عبر أموال باي...','Paying with Amwal Pay...')}`;
   setTimeout(()=>{const no='ETQ-'+String(10241+ST.inv.length);ST.own[k]={at:Date.now(),done:[],cert:null};ST.inv.unshift({no,k,amt:c.price,at:Date.now()});save();const no2=(ST.inv.find(v=>v.k===k)||{}).no||no;
    body('checkout').innerHTML=`<div class="wrap ck-ok"><div class="ok-ic">${IC.chk}</div><h2>${t('تم الدفع بنجاح','Payment successful')}</h2><p>${t(`أصبحت مشتركاً في <b>${bd(c.t[0])}</b>. أرسلنا الفاتورة رقم <bdi>${no2}</bdi> إلى بريدك.`,`You are now enrolled in <b>${esc(c.t[1])}</b>. Invoice <bdi>${no2}</bdi> was sent to your email.`)}</p><div class="ck-oka"><a class="btn g" href="#learn/${k}">${IC.play}${t('ابدأ التعلم الآن','Start learning now')}</a><a class="btn o" href="#account">${t('اذهب إلى حسابي','Go to my account')}</a></div></div>`;PG.checkout.scrollTop=0;renderSec()},1400)});
  /* learn */
@@ -2606,7 +2611,7 @@ document.fonts.ready.then(fit);addEventListener('resize',fit);
   body('cert').innerHTML=`<div class="wrap ct"><div class="ct-paper"><img class="ct-logo" src="img/logo-gold.webp" alt="إتقان"><p class="ct-k">${t('شهادة إتمام','Certificate of completion')}</p><p>${t('تشهد إتقان للاستشارات وإدارة المشاريع والتدريب بأن','Ettqan Consulting, Project Management and Training certifies that')}</p><h2>${esc(ST.u.n)}</h2><p>${t('أتمّ بنجاح','has successfully completed')}</p><h3>${bd(c.t[L()])}</h3><p class="muted">${c.h} ${t('ساعة تدريبية','training hours')} · ${dts(o.cert.at)}</p>
    <div class="ct-foot"><div><b>${t('رقم الشهادة','Certificate no.')}</b><bdi>${esc(o.cert.no)}</bdi></div><div><b>${t('التحقق','Verify')}</b><a href="#verify/${esc(o.cert.no)}"><bdi>ettqan.com/verify</bdi></a></div></div></div>
    <div class="ct-acts"><button type="button" class="btn g" id="ct-print">${IC.print}${t('اطبع أو احفظ PDF','Print or save PDF')}</button><a class="btn o" href="#course/${k}">${t('قيّم الدورة','Review the course')}</a></div><p class="ln-msg muted" role="status"></p></div>`;return true};
- PG.cert.addEventListener('click',e=>{if(e.target.closest('#ct-print')){try{print()}catch(x){}PG.cert.querySelector('.ln-msg').textContent=t('إذا ما ظهرت نافذة الطباعة، افتح الصفحة في المتصفح مباشرة.','If no print window opened, open the page directly in your browser.')}});
+ PG.cert.addEventListener('click',e=>{if(e.target.closest('#ct-print')){certPrep();try{print()}catch(x){}setTimeout(certDone,1000);PG.cert.querySelector('.ln-msg').textContent=t('إذا ما ظهرت نافذة الطباعة، افتح الصفحة في المتصفح مباشرة.','If no print window opened, open the page directly in your browser.')}});
  /* account */
  R.account=tab=>{if(!ST.u){history.replaceState(null,'','#login');return 'redo'}tab=['home','courses','plan','certs','invoices','profile'].includes(tab)?tab:'home';setBack('account','#top',t('العودة إلى الموقع','Back to the site'));
   const l=L(),mine=Object.keys(ST.own).filter(k=>BY[k]),certs=mine.filter(k=>ST.own[k].cert);
@@ -2790,6 +2795,8 @@ document.fonts.ready.then(fit);addEventListener('resize',fit);
  const qzHide=h=>{const q=$i('qz');if(q&&QZ&&QZ.st==='q')q.classList.toggle('hid',h)};
  addEventListener('blur',()=>qzHide(true));addEventListener('focus',()=>qzHide(false));document.addEventListener('visibilitychange',()=>qzHide(document.hidden));
  {const _lr=R.learn;R.learn=(k,i)=>{const r=_lr(k,i);if(r===true&&$i('qz')){const n=+$i('ln-done').dataset.i,x=lessons(BY[k])[n];if(!QZ||QZ.k!==k||QZ.i!==n)QZ={k,i:n,title:x.tt||x.s,st:'intro',q:0,ans:[],flag:[],tr:false,warn:''};qzDraw()}else if(r===true)QZ=null;return r}}
+ const certPrep=()=>{const src=PG.cert.querySelector('.ct-paper');if(!src)return;let w=$i('print-cert');if(!w){w=document.createElement('div');w.id='print-cert';document.body.appendChild(w)}w.innerHTML='';w.appendChild(src.cloneNode(true));H.classList.add('cert-print')};
+ const certDone=()=>{H.classList.remove('cert-print');$i('print-cert')?.remove()};
  /* ---------- certificate verification ---------- */
  const certs=()=>Object.entries(ST.own).filter(([k,o])=>o.cert&&BY[k]).map(([k,o])=>({k,no:o.cert.no,at:o.cert.at,n:ST.u?ST.u.n:'',rev:!!o.cert.rev}));
  R.verify=no=>{setBack('verify','#top',t('العودة إلى الموقع','Back to the site'));const l=L(),q=(no||'').toUpperCase(),hit=q&&((BR&&BR.cert(q))||certs().find(x=>x.no.toUpperCase()===q));
@@ -2842,6 +2849,7 @@ document.fonts.ready.then(fit);addEventListener('resize',fit);
   else if(open){show(open,false);open=null;H.classList.remove('gp-open');back&&back.focus({preventScroll:true})}};
  document.addEventListener('click',e=>{if(e.defaultPrevented)return;const a=e.target.closest('a[href^="#"]');if(!a||!a.closest('.gpage'))return;const h=a.getAttribute('href');if(a.closest('.cp-nav,.ac-nav,.ln-list,.ln-acts,.lg-alt,.ap-tabs'))return;if(parse(h)&&open){e.preventDefault();history.pushState(null,'',h);route()}});
  document.querySelectorAll('.x-back').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=a.getAttribute('href');history.replaceState(null,'',h);route();if(!parse(h)){const t2=document.querySelector(h);t2&&t2.scrollIntoView()}}));
+ addEventListener('beforeprint',()=>{if(open==='cert')certPrep()});addEventListener('afterprint',certDone);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&!document.querySelector('dialog[open]')){e.preventDefault();(PG[open].querySelector('.x-back,.lg-back')).click()}});
  addEventListener('hashchange',route);
  /* logo outline in the sign-in panel */

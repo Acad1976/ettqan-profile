@@ -30,7 +30,7 @@
   if(c.soon){const s=document.createElement('span');s.className='soon';s.textContent='قريباً';li.appendChild(s)}});
  /* ---------- section ---------- */
  let F='all';
- const price=c=>`<span class="pr"><b>${usd(c.price)}</b>${c.old>c.price?`<s>${usd(c.old)}</s>`:''}<small class="omr">≈ ${omr(c.price)}</small></span>`;
+ const price=c=>`<span class="crs-pr"><b>${usd(c.price)}</b>${c.old>c.price?`<s>${usd(c.old)}</s>`:''}<small class="omr">≈ ${omr(c.price)}</small></span>`;
  const card=c=>`<li class="crs-card"><div class="cc-cov"><img src="${cover(c)}" alt="" loading="lazy" decoding="async">${c.old>c.price?`<span class="cc-off" dir="ltr">-${off(c)}%</span>`:''}${owns(c.k)?`<span class="cc-own">${t('مشترك','Enrolled')}</span>`:''}</div>
   <div class="cc-body"><span class="cc-cat">${bd(c.sub[L()])}</span><h3>${bd(nm(c))}</h3><p>${esc(c.s[L()])}</p>
   <ul class="cc-meta"><li>${IC.book}${c.lec} ${t('درساً','lessons')}</li><li>${IC.clock}${c.h} ${t('ساعة','hours')}</li><li>${IC.users}${fmt(c.stu)} ${t('طالب','students')}</li></ul>
@@ -98,7 +98,7 @@
     <p class="cp-note">${t('بالضغط على ادفع فأنت توافق على شروط الاستخدام وسياسة الاسترجاع.','By paying you agree to the terms of use and refund policy.')}</p></aside></div>`;return true};
  PG.checkout.addEventListener('click',e=>{const k=PG.checkout.dataset.k,c=BY[k];
   if(e.target.closest('#ck-apply')){$i('ck-cpn').value.trim()?PG.checkout.querySelector('.ck-cpm').textContent=t('الكوبون غير صالح أو منتهي. الكوبونات تتفعّل مع التشغيل الفعلي.','This coupon is not valid. Coupons go live with the real launch.'):$i('ck-cpn').focus();return}
-  const b=e.target.closest('#ck-pay');if(!b||b.disabled)return;b.disabled=true;b.innerHTML=`<span class="spin" aria-hidden="true"></span>${t('جارٍ الدفع عبر أموال باي...','Paying with Amwal Pay...')}`;
+  const b=e.target.closest('#ck-pay');if(!b||b.disabled)return;b.disabled=true;b.innerHTML=`<span class="ck-spin" aria-hidden="true"></span>${t('جارٍ الدفع عبر أموال باي...','Paying with Amwal Pay...')}`;
   setTimeout(()=>{const no='ETQ-'+String(10241+ST.inv.length);ST.own[k]={at:Date.now(),done:[],cert:null};ST.inv.unshift({no,k,amt:c.price,at:Date.now()});save();const no2=(ST.inv.find(v=>v.k===k)||{}).no||no;
    body('checkout').innerHTML=`<div class="wrap ck-ok"><div class="ok-ic">${IC.chk}</div><h2>${t('تم الدفع بنجاح','Payment successful')}</h2><p>${t(`أصبحت مشتركاً في <b>${bd(c.t[0])}</b>. أرسلنا الفاتورة رقم <bdi>${no2}</bdi> إلى بريدك.`,`You are now enrolled in <b>${esc(c.t[1])}</b>. Invoice <bdi>${no2}</bdi> was sent to your email.`)}</p><div class="ck-oka"><a class="btn g" href="#learn/${k}">${IC.play}${t('ابدأ التعلم الآن','Start learning now')}</a><a class="btn o" href="#account">${t('اذهب إلى حسابي','Go to my account')}</a></div></div>`;PG.checkout.scrollTop=0;renderSec()},1400)});
  /* learn */
@@ -126,7 +126,7 @@
   body('cert').innerHTML=`<div class="wrap ct"><div class="ct-paper"><img class="ct-logo" src="img/logo-gold.webp" alt="إتقان"><p class="ct-k">${t('شهادة إتمام','Certificate of completion')}</p><p>${t('تشهد إتقان للاستشارات وإدارة المشاريع والتدريب بأن','Ettqan Consulting, Project Management and Training certifies that')}</p><h2>${esc(ST.u.n)}</h2><p>${t('أتمّ بنجاح','has successfully completed')}</p><h3>${bd(c.t[L()])}</h3><p class="muted">${c.h} ${t('ساعة تدريبية','training hours')} · ${dts(o.cert.at)}</p>
    <div class="ct-foot"><div><b>${t('رقم الشهادة','Certificate no.')}</b><bdi>${esc(o.cert.no)}</bdi></div><div><b>${t('التحقق','Verify')}</b><a href="#verify/${esc(o.cert.no)}"><bdi>ettqan.com/verify</bdi></a></div></div></div>
    <div class="ct-acts"><button type="button" class="btn g" id="ct-print">${IC.print}${t('اطبع أو احفظ PDF','Print or save PDF')}</button><a class="btn o" href="#course/${k}">${t('قيّم الدورة','Review the course')}</a></div><p class="ln-msg muted" role="status"></p></div>`;return true};
- PG.cert.addEventListener('click',e=>{if(e.target.closest('#ct-print')){try{print()}catch(x){}PG.cert.querySelector('.ln-msg').textContent=t('إذا ما ظهرت نافذة الطباعة، افتح الصفحة في المتصفح مباشرة.','If no print window opened, open the page directly in your browser.')}});
+ PG.cert.addEventListener('click',e=>{if(e.target.closest('#ct-print')){certPrep();try{print()}catch(x){}setTimeout(certDone,1000);PG.cert.querySelector('.ln-msg').textContent=t('إذا ما ظهرت نافذة الطباعة، افتح الصفحة في المتصفح مباشرة.','If no print window opened, open the page directly in your browser.')}});
  /* account */
  R.account=tab=>{if(!ST.u){history.replaceState(null,'','#login');return 'redo'}tab=['home','courses','plan','certs','invoices','profile'].includes(tab)?tab:'home';setBack('account','#top',t('العودة إلى الموقع','Back to the site'));
   const l=L(),mine=Object.keys(ST.own).filter(k=>BY[k]),certs=mine.filter(k=>ST.own[k].cert);
@@ -310,6 +310,8 @@
  const qzHide=h=>{const q=$i('qz');if(q&&QZ&&QZ.st==='q')q.classList.toggle('hid',h)};
  addEventListener('blur',()=>qzHide(true));addEventListener('focus',()=>qzHide(false));document.addEventListener('visibilitychange',()=>qzHide(document.hidden));
  {const _lr=R.learn;R.learn=(k,i)=>{const r=_lr(k,i);if(r===true&&$i('qz')){const n=+$i('ln-done').dataset.i,x=lessons(BY[k])[n];if(!QZ||QZ.k!==k||QZ.i!==n)QZ={k,i:n,title:x.tt||x.s,st:'intro',q:0,ans:[],flag:[],tr:false,warn:''};qzDraw()}else if(r===true)QZ=null;return r}}
+ const certPrep=()=>{const src=PG.cert.querySelector('.ct-paper');if(!src)return;let w=$i('print-cert');if(!w){w=document.createElement('div');w.id='print-cert';document.body.appendChild(w)}w.innerHTML='';w.appendChild(src.cloneNode(true));H.classList.add('cert-print')};
+ const certDone=()=>{H.classList.remove('cert-print');$i('print-cert')?.remove()};
  /* ---------- certificate verification ---------- */
  const certs=()=>Object.entries(ST.own).filter(([k,o])=>o.cert&&BY[k]).map(([k,o])=>({k,no:o.cert.no,at:o.cert.at,n:ST.u?ST.u.n:'',rev:!!o.cert.rev}));
  R.verify=no=>{setBack('verify','#top',t('العودة إلى الموقع','Back to the site'));const l=L(),q=(no||'').toUpperCase(),hit=q&&((BR&&BR.cert(q))||certs().find(x=>x.no.toUpperCase()===q));
@@ -362,6 +364,7 @@
   else if(open){show(open,false);open=null;H.classList.remove('gp-open');back&&back.focus({preventScroll:true})}};
  document.addEventListener('click',e=>{if(e.defaultPrevented)return;const a=e.target.closest('a[href^="#"]');if(!a||!a.closest('.gpage'))return;const h=a.getAttribute('href');if(a.closest('.cp-nav,.ac-nav,.ln-list,.ln-acts,.lg-alt,.ap-tabs'))return;if(parse(h)&&open){e.preventDefault();history.pushState(null,'',h);route()}});
  document.querySelectorAll('.x-back').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=a.getAttribute('href');history.replaceState(null,'',h);route();if(!parse(h)){const t2=document.querySelector(h);t2&&t2.scrollIntoView()}}));
+ addEventListener('beforeprint',()=>{if(open==='cert')certPrep()});addEventListener('afterprint',certDone);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&!document.querySelector('dialog[open]')){e.preventDefault();(PG[open].querySelector('.x-back,.lg-back')).click()}});
  addEventListener('hashchange',route);
  /* logo outline in the sign-in panel */

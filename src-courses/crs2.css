@@ -17,9 +17,9 @@ html[data-theme=dark] .acct.in i{background:var(--gold);color:#1b2236}
 .crs-card h3{font-size:1.15rem;line-height:1.5;color:var(--head)}
 .crs-card p{color:var(--mute);font-size:.93rem;line-height:1.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cc-meta{display:flex;flex-wrap:wrap;gap:8px 16px;grid-template-columns:none;padding-top:10px;border-top:1px dashed var(--line);font-size:.86rem}
-.pr{display:flex;align-items:baseline;gap:8px}
-.pr b{font-size:1.5rem;font-weight:800;color:var(--head);line-height:1}
-.pr s{color:var(--mute);font-size:.95rem}
+.crs-pr{display:flex;align-items:baseline;gap:8px}
+.crs-pr b{font-size:1.5rem;font-weight:800;color:var(--head);line-height:1}
+.crs-pr s{color:var(--mute);font-size:.95rem}
 .cc-foot{padding-top:12px}
 /* course page */
 .cp-hw{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important}
@@ -114,7 +114,7 @@ html[data-theme=dark] .kpage,html[data-theme=dark] .npage,html[data-theme=dark] 
 .ck-sum .tot dd{font-size:1.4rem;font-weight:800}
 .ck-sum .btn svg{width:18px;height:18px}
 .ck-sum .btn:disabled{opacity:.8;cursor:progress}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spn .8s linear infinite}
+.ck-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spn .8s linear infinite}
 @keyframes spn{to{transform:rotate(360deg)}}
 .ck-ok{text-align:center;padding-block:clamp(48px,8vw,110px);display:grid;justify-items:center;gap:14px}
 .ok-ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(46,125,90,.12);color:#2e7d5a;animation:cpin .7s cubic-bezier(.22,1,.36,1) both}
@@ -174,7 +174,12 @@ html[data-theme=dark] .kpage,html[data-theme=dark] .npage,html[data-theme=dark] 
 .ct-foot b{color:#8a6633}
 .ct-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .ct-acts svg{width:18px;height:18px}
-@media print{body>*:not(#cert-page){display:none!important}#cert-page{position:static!important;overflow:visible!important}#cert-page .gp-bar,.ct-acts,.ct .ln-msg{display:none!important}.ct-paper{box-shadow:none;width:100%}}
+@page{size:A4 landscape;margin:0}
+#print-cert{display:none}
+@media print{html.cert-print,html.cert-print body{overflow:visible!important;height:auto!important;background:#fff!important;margin:0!important;padding:0!important}
+ html.cert-print body>*:not(#print-cert){display:none!important}
+ html.cert-print #print-cert{display:block!important}
+ #print-cert .ct-paper{box-shadow:none!important;width:297mm!important;height:209mm!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid}}
 /* account */
 .ac{padding-block:clamp(28px,4vw,56px)}
 .ac-hd{display:flex;gap:16px;align-items:center;margin-bottom:clamp(20px,3vw,32px)}
@@ -216,8 +221,8 @@ html[data-theme=dark] .kpage,html[data-theme=dark] .npage,html[data-theme=dark] 
 /* v3: overview, study plan, exams, quiz, verify, forgot, OMR */
 .nw{white-space:nowrap}
 .vpage{background:var(--soft)}html[data-theme=dark] .vpage{background:#1b2338}
-.pr small.omr{flex-basis:100%;font-size:.8rem;color:var(--mute);margin-top:2px}
-.cc-foot{align-items:flex-end}.pr{flex-wrap:wrap}
+.crs-pr small.omr{flex-basis:100%;font-size:.8rem;color:var(--mute);margin-top:2px}
+.cc-foot{align-items:flex-end}.crs-pr{flex-wrap:wrap}
 .cp-omr{font-size:.86rem;color:var(--mute);margin-top:-4px}
 .ck-sum dl div.omr{border-bottom:0;font-size:.85rem}.ck-sum dl div.omr dt{color:var(--mute)}.ck-sum dl div.omr dd{color:var(--gold-ink)}
 .ac-inv small.omr{display:block;font-size:.78rem;color:var(--mute)}
