@@ -434,3 +434,4 @@ html[data-theme=dark] .qz-map button.ans{background:var(--gold);border-color:var
 .ac-prof input[readonly]{background:var(--soft,#f8f5ef);color:var(--mute);cursor:not-allowed}
 .vf-res .ck-spin{flex:none;margin-top:2px;border-color:rgba(181,136,73,.25);border-top-color:#b58849}
 .lg-tabs[hidden],#lg-fp[hidden]{display:none!important}
+.ck-cpm.ok{color:#1f7a4d}[data-theme=dark] .ck-cpm.ok{color:#7fd1a5}

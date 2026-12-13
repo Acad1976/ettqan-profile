@@ -18,7 +18,7 @@ await adm.fill('#ag-e','boss@ettqan.test');await adm.fill('#ag-p','wrong-pass');
 ok('admin wrong password rejected',(await av(()=>document.getElementById('ag-er').textContent)).includes('غير صحيحة'));
 await adm.fill('#ag-p','Admin12345');await adm.click('#ag-b');await adm.waitForTimeout(3500);
 ok('admin signs in and loads',await av(()=>!document.getElementById('adm-gate')));
-let rows=await q("select id from content order by id");ok('first run pushed courses + settings',rows.length===11,rows.map(r=>r.id).join(','));
+let rows=await q("select id from content order by id");ok('first run pushed courses + settings',rows.length===12,rows.map(r=>r.id).join(','));
 ok('sample students removed in dashboard',await av(()=>DB.students.length)===0);
 ok('dashboard home renders with empty data',await av(()=>document.body.innerText.length>200));
 const pmp=(await q("select data from content where data->>'site'='pmp'"))[0];ok('PMP in DB with 58 lessons, 76.923 OMR',pmp&&pmp.data.chapters.flatMap(h=>h.items).length===58&&Math.abs(pmp.data.price-76.923)<.001);

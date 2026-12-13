@@ -10,7 +10,7 @@
   let D=null,ME=null,MY={enr:[],orders:[],certs:[]},MSG='',REC=false,ONLINE=true;
   try{D=JSON.parse(localStorage.getItem(CK))}catch(e){}
   const pcOf=k=>D&&D.courses.find(pc=>keyOf(pc)===k);
-  const itT=it=>it.type==='quiz'?((D.qt&&D.qt[it.quiz])||'Quiz'):tx2(it.title,1);
+  const QM='\u2063',itT=it=>{if(it.type!=='quiz')return tx2(it.title,1);const q=D.qz&&D.qz[it.quiz];return String((q&&tx2(q.title,1))||(D.qt&&D.qt[it.quiz])||tx2(it.title,1)||'Quiz')+QM};
   /* dashboard -> site: courses (same rules as the local demo bridge) */
   const apply=()=>{if(!D||!D.courses||!D.courses.length)return;const seen=new Set();
    D.courses.forEach(pc=>{const k=keyOf(pc);seen.add(k);let c=BY[k];const b=BASE.find(x=>x.k===k);
@@ -20,8 +20,9 @@
     const dd=[tx2(pc.desc,0),tx2(pc.desc,1)];c.d=dd[0]||dd[1]?dd:(b?b.d:['','']);c.s=b&&b.d[0]===c.d[0]&&b.d[1]===c.d[1]?b.s:[cut(c.d[0]),cut(c.d[1])];
     c.price=Math.round((+pc.price||0)*RATE*100)/100;c.old=b?b.old:0;if(c.old<=c.price)c.old=0;
     c.hid=pc.status!=='pub';if(!b){const lr=(pc.learn||[]).map(x=>Array.isArray(x)?x:[x,x]).filter(x=>x[0]||x[1]);c.l=lr.length?lr:null}c.cur=cur.length?cur:[[t('المحتوى','Content'),0]];c.lt=lt;c.lec=list.length;
-    c.h=b?b.h:Math.max(1,Math.round(list.reduce((a,i)=>a+(+i.dur||0),0)/60));if(!b){c.stu=0;c.cimg=pc.img||null;c.ins=pc.ins||'i1'}
-    const ins=(D.instructors||[]).find(i=>i.id===c.ins);if(ins&&!INS[c.ins])INS[c.ins]={n:ins.name,t:ins.title||['',''],b:ins.bio||['','']}});
+    c.h=b?b.h:Math.max(1,Math.round(list.reduce((a,i)=>a+(+i.dur||0),0)/60));if(!b){c.stu=0;c.cimg=pc.img||null}else c.cimg2=pc.img||null;c.ins=pc.ins||c.ins||'i1';
+    if(b){const lr=(pc.learn||[]).map(x=>Array.isArray(x)?x:[x,x]).filter(x=>x[0]||x[1]);c.l=lr.length?lr:b.l}
+    const ins=(D.instructors||[]).find(i=>i.id===c.ins);if(ins)INS[c.ins]={n:ins.name,t:ins.title||['',''],b:ins.bio||['','']}});
    C.forEach(c=>{if(!c.soon&&!seen.has(c.k))c.hid=true});
    BY=Object.fromEntries(C.map(c=>[c.k,c]));LIVE=C.filter(c=>!c.soon&&!c.hid)};
   /* dashboard -> site: this student's account */
@@ -38,7 +39,7 @@
   /* fetch everything this visitor may see */
   const errOf=r=>r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
   const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true');if(!r.ok||!Array.isArray(r.data))return false;
-   const nd={courses:[],qt:{},instructors:[]};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[]});
+   const nd={courses:[],qt:{},qz:{},instructors:[]};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{}});
    nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
   const loadMine=async(login)=>{if(!sb.ses){ME=null;return 'out'}
    const m=await sb.rpc('me',{p_login:!!login});if(!m.ok){if(m.status===401||m.status===403){sb.signOut();ME=null;return 'out'}return 'net'}
@@ -107,15 +108,20 @@
      if(r.err==='over_request_rate_limit')return {err:t('محاولات كثيرة. انتظر دقيقة وحاول مرة ثانية.','Too many attempts. Wait a minute and try again.'),f:'p'};
      return {err:errOf(r),f:'p'}}
     return after(true)},
-   buy:async k=>{const pc=pcOf(k);if(!pc)return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};await flush();
-    const r=await sb.rpc('buy',{p_cid:pc.id});
+   buy:async(k,code)=>{const pc=pcOf(k);if(!pc)return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};trk('checkout',k);await flush();
+    let r=await sb.rpc('buy',{p_cid:pc.id,p_coupon:code||''});if(!r.ok&&r.err==='PGRST202'&&!code)r=await sb.rpc('buy',{p_cid:pc.id});
     if(!r.ok){const m=r.msg;if(m==='already_enrolled'){await refresh(true);return {no:(ST.inv.find(v=>v.k===k)||{}).no||''}}
      if(m==='course_unavailable')return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};
      if(m==='suspended')return {err:t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.')};
+     if(CPE[m])return {err:CPE[m]()};
      if(m==='not_signed_in'||r.status===401)return {err:t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),out:true};
      return {err:errOf(r)}}
     MY.orders.push({id:String(r.data.no),data:r.data});MY.enr.push({id:ME.id+'|'+pc.id,cid:pc.id,data:{at:r.data.at,done:{},quiz:{},last:r.data.at}});pull();keepST();last=sig();
     setTimeout(()=>refresh(true),50);return {no:'ETQ-'+r.data.no}},
+   coupon:async(k,code)=>{const pc=pcOf(k);if(!pc)return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};const r=await sb.rpc('coupon_check',{p_cid:pc.id,p_code:code});
+    if(!r.ok)return {err:errOf(r)};const x=r.data||{};if(x.err)return {err:(CPE[x.err]||CPE.coupon_invalid)()};return {code:x.code,disc:Math.round((+x.disc||0)*RATE*100)/100}},
+   quiz:(k,n)=>{const pc=pcOf(k);if(!pc)return null;const it=its(pc)[n];if(!it||it.type!=='quiz')return null;const q=D.qz&&D.qz[it.quiz];if(!q||!Array.isArray(q.qs)||!q.qs.length)return null;
+    return q.qs.filter(x=>x&&Array.isArray(x.o)&&x.o.length>1).map(x=>({q:tx2(x.t,1),qa:tx2(x.t,0),o:x.o.map(o=>tx2(o,1)),oa:x.o.map(o=>tx2(o,0)),a:+x.a||0}))},
    cert:no=>{const c=CC[no];if(c!==undefined)return c||null;CC[no]={wait:1};sb.rpc('verify_cert',{p_no:no}).then(r=>{if(!r.ok){delete CC[no];CC[no]={fail:1}}else{const x=r.data;CC[no]=x?{k:(()=>{const pc=D&&D.courses.find(c=>c.id===x.cid);return pc?keyOf(pc):''})(),no:x.no,at:x.at,n:x.n,rev:!!x.rev,code:x.code}:false}
      try{const p=parse(location.hash);if(open==='verify'&&p&&p[0]==='verify'&&String(p[1]||'').toUpperCase()===no)R.verify(p[1])}catch(e){}if(CC[no]&&CC[no].fail)delete CC[no]});return {wait:1}},
    recover:async v=>{let e=v;if(!/@/.test(v)){const r=await sb.rpc('email_for_phone',{p_phone:v.replace(/\D/g,'').slice(-8)});if(!r.ok)return {err:errOf(r)};if(!r.data)return {err:t('ما لقينا حساباً بهذا الرقم. جرّب بريدك الإلكتروني.','No account with this phone. Try your email.')};e=r.data}
@@ -125,6 +131,12 @@
    get rec(){return REC},set rec(v){REC=v},
    msg:()=>lmsg()};
   const CC={};
+  const CPE={coupon_invalid:()=>t('الكوبون غير صالح.','This coupon is not valid.'),coupon_expired:()=>t('الكوبون منتهي.','This coupon has expired.'),coupon_not_started:()=>t('الكوبون ما بدأ للحين.','This coupon has not started yet.'),
+   coupon_other_course:()=>t('الكوبون مخصص لدورة ثانية.','This coupon is for another course.'),coupon_not_yours:()=>t('الكوبون مخصص لطالب آخر.','This coupon belongs to another student.'),coupon_used_up:()=>t('الكوبون استُخدم بالكامل.','This coupon has been fully used.'),course_unavailable:()=>t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};
+  /* visit counters for the dashboard funnel (one per page and day) */
+  const trk=(kind,key)=>{try{const d=new Date().toDateString(),id='etq-t-'+kind+(key||'');if(sessionStorage.getItem(id)===d)return;sessionStorage.setItem(id,d)}catch(e){}sb.rpc('track',{p_k:kind})};
+  {const _c=R.course;R.course=(k,...a)=>{const r=_c(k,...a);if(r===true)trk('view',k);return r};const _k=R.checkout;R.checkout=(k,...a)=>{const r=_k(k,...a);if(r===true)trk('cart',k);return r}}
+  trk('visit');
   sb.onOut(()=>{ME=null;if(ST.u){ST.u=null;ST.own={};ST.inv=[];keepST();try{renderSec();hdr();if(open&&open!=='login'){history.replaceState(null,'','#login');route()}}catch(e){}}});
   /* links from emails: password reset or sign-up confirmation */
   const fromLink=()=>{const ty=sb.fromHash(location.hash);REC=ty==='recovery';history.replaceState(null,'',REC?'#login':'#account');if(REC){ME=null;ST={own:{},inv:[],prev:ST.prev};keepST()}return ty};

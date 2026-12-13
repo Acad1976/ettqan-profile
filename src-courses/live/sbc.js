@@ -17,7 +17,7 @@ window.SBC=(url,key,store)=>{let ses=null,OUT=null,refreshing=null;
  const rest=async(path,o={})=>{let tk=await token();let r=await req('/rest/v1/'+path,{...o,tok:tk});
   if(r.status===401&&ses&&tk){ses.expires_at=0;tk=await token();if(tk)r=await req('/rest/v1/'+path,{...o,tok:tk})}return r};
  const enc=encodeURIComponent;
- return {get ses(){return ses},onOut:f=>{OUT=f},
+ return {get ses(){return ses},get email(){try{return JSON.parse(atob(ses.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(e){return ''}},onOut:f=>{OUT=f},
   signUp:(email,password,data)=>req('/auth/v1/signup',{m:'POST',b:{email,password,data}}).then(r=>{if(r.ok&&r.data&&r.data.access_token)keep(r.data);return r}),
   signIn:(email,password)=>req('/auth/v1/token?grant_type=password',{m:'POST',b:{email,password}}).then(r=>{if(r.ok&&r.data&&r.data.access_token)keep(r.data);return r}),
   signOut:()=>{const t=ses&&ses.access_token;keep(null);if(t)req('/auth/v1/logout',{m:'POST',tok:t})},

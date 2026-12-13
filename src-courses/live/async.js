@@ -8,12 +8,29 @@
  const T2=(a,e)=>{try{return T(a,e)}catch(x){return a}};
  const say=(m,k)=>{try{toast(m,k)}catch(e){console.warn(m)}};
  simTick=function(){};try{SIMEV=[]}catch(e){}
+ let SD=[];
+ const dk=ms=>{const x=new Date(ms);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ buildHist=function(){const N=730,days=[],idx={},t0=new Date();t0.setHours(0,0,0,0);
+  for(let i=0;i<N;i++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-(N-1-i)).getTime(),o={d,rev:0,enr:0,stu:0,comp:0,visits:0,views:0,cart:0,checkout:0,paid:0};days.push(o);idx[dk(d)]=o}
+  const at=ms=>ms?idx[dk(+ms)]:null;
+  (DB.orders||[]).forEach(o=>{if(o.st!=='paid')return;const x=at(o.at);if(x){x.rev+=(+o.amt||0)-(+o.disc||0);x.paid++}});
+  (DB.enr||[]).forEach(e=>{const x=at(e.at);if(x)x.enr++});
+  (DB.students||[]).forEach(s=>{const x=at(s.joined);if(x)x.stu++});
+  const M={visit:'visits',view:'views',cart:'cart',checkout:'checkout'};SD.forEach(r=>{const x=idx[r.day];if(x&&M[r.k])x[M[r.k]]+=+r.n||0});
+  const E=(DB.enr||[]).map(e=>[+e.at||0,+e.completed||0]);days.forEach(x=>{const end=x.d+864e5;let a=0,c=0;E.forEach(([s0,f])=>{if(s0<end){a++;if(f&&f<end)c++}});x.comp=a?+(c/a*100).toFixed(1):0});
+  days.forEach(x=>x.rev=Math.round(x.rev*1000)/1000);HIST=days;
+  try{HM.forEach(r=>r.fill(0));(DB.ev||[]).forEach(e=>{if(!e.at||e.t==='signup')return;const x=new Date(+e.at);HM[x.getDay()][Math.floor(x.getHours()/2)]++})}catch(e){}};
+ prevSeries=function(r){const N=HIST.length;if(r!=='m12'){const n=r==='d7'?7:30;return HIST.slice(N-2*n,N-n)}const out=[],end=new Date(HIST[N-1].d);
+  for(let m=23;m>=12;m--){const a=new Date(end.getFullYear(),end.getMonth()-m,1).getTime(),b=new Date(end.getFullYear(),end.getMonth()-m+1,1).getTime();out.push(agg(HIST.filter(x=>x.d>=a&&x.d<b),a))}return out};
+ window.ETQ_TREND=c=>{const now=new Date(),out=[];for(let m=11;m>=0;m--){const a=new Date(now.getFullYear(),now.getMonth()-m,1).getTime(),b=new Date(now.getFullYear(),now.getMonth()-m+1,1).getTime();out.push((DB.enr||[]).filter(e=>e.cid===c.id&&e.at>=a&&e.at<b).length)}return out};
+ window.ETQ_LIVENOW=()=>(DB.enr||[]).filter(e=>Date.now()-(+e.last||0)<30*6e4).length;
  /* ---------- rows <-> platform objects ---------- */
  const evId=e=>e._id||('x'+Math.round(+e.at||0)+'_'+(e.t||'')+'_'+(e.sid||'')+'_'+(e.cid||''));
  const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{}};
   (d.courses||[]).forEach(pc=>R.content['c:'+pc.id]={id:'c:'+pc.id,pub:true,data:pc});
   R.content['m:quizzes']={id:'m:quizzes',pub:false,data:d.quizzes||[]};
   R.content['m:qt']={id:'m:qt',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,tx2(q.title,1)]))};
+  R.content['m:qz']={id:'m:qz',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,{title:q.title,pass:q.pass,qs:(q.qs||[]).map(x=>({t:x.t,o:x.o,a:x.a}))}]))};
   R.content['m:instructors']={id:'m:instructors',pub:true,data:d.instructors||[]};
   const rest={};Object.keys(d).forEach(k=>{if(!SYNC.includes(k))rest[k]=d[k]});R.content['m:admin']={id:'m:admin',pub:false,data:rest};
   (d.students||[]).forEach(s=>{const x={...s};delete x.pw;R.students[s.id]={id:s.id,email:String(s.email||'').trim()||(s.id+'@no-email.local'),active:s.active!==false,data:x}});
@@ -32,8 +49,8 @@
  let SNAP=null;
  /* ---------- read everything ---------- */
  const all=async(t,q)=>{let out=[],from=0;for(;;){const r=await sb.sel(t,q+'&limit=1000&offset='+from);if(!r.ok)throw r;out=out.concat(r.data);if(r.data.length<1000)return out;from+=1000}};
- const fetchAll=async()=>{const [content,students,enr,orders,certs,ev,notes]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data})]);
-  return {content,students,enr,orders,certs,ev,notes}};
+ const fetchAll=async()=>{const [content,students,enr,orders,certs,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
+  return {content,students,enr,orders,certs,ev,notes,sd}};
  const merge=(base,X)=>{const d=base,cm=Object.fromEntries(X.content.map(r=>[r.id,r.data]));
   if(cm['m:admin'])Object.assign(d,cm['m:admin']);
   const cs=X.content.filter(r=>r.id.startsWith('c:')).map(r=>r.data);if(cs.length)d.courses=cs.sort((a,b)=>(d.courses.findIndex(c=>c.id===a.id)+1||999)-(d.courses.findIndex(c=>c.id===b.id)+1||999));
@@ -44,6 +61,7 @@
   d.certs=X.certs.map(r=>({...r.data,no:r.id}));
   d.ev=X.ev.map(r=>({...r.data,at:+r.data.at||r.at,_id:r.id})).sort((a,b)=>a.at-b.at);
   d.notes=X.notes.map(r=>({...r.data,id:r.id})).sort((a,b)=>b.at-a.at);
+  (d.coupons||[]).forEach(cp=>{cp.used=d.orders.filter(o=>o.st==='paid'&&String(o.coupon||'').toUpperCase()===String(cp.code).toUpperCase()).length});
   d.courses.forEach(pc=>{const n=d.enr.filter(e=>e.cid===pc.id).length;pc.stats=Object.assign({stu:0,comp:0,rat:0},pc.stats||{},{stu:n,comp:d.enr.filter(e=>e.cid===pc.id&&e.completed).length})});
   return d};
  /* ---------- first run: take the real courses from the site, drop the sample people ---------- */
@@ -52,10 +70,24 @@
   const SC=(window.ETQ_SITE_C||[]).filter(c=>!c.soon),keep=[];
   SC.forEach(c=>{let pc=d.courses.find(x=>x.site===c.k)||d.courses.find(x=>x.badge===AL[c.k]&&!x.site&&!keep.includes(x));
    if(!pc){pc={id:'c'+c.k.replace(/\W/g,''),badge:AL[c.k],img:null,ins:'i1',photo:'t1',level:['متوسط','Intermediate'],lang:['العربية والإنجليزية','Arabic and English'],cert:true,tpl:'tp1',learn:[]};d.courses.push(pc)}
-   keep.push(pc);Object.assign(pc,{site:c.k,code:c.code,title:[c.t[0],c.t[1]],desc:[c.d[0],c.d[1]],price:Math.round(c.price/RATE*1000)/1000,status:'pub',stats:{stu:0,comp:0,rat:0}});
+   keep.push(pc);Object.assign(pc,{ins:c.ins||'i1',site:c.k,code:c.code,title:[c.t[0],c.t[1]],desc:[c.d[0],c.d[1]],learn:(c.l||[]).map(x=>[x[0],x[1]]),price:Math.round(c.price/RATE*1000)/1000,status:'pub',stats:{stu:0,comp:0,rat:0}});
    pc.chapters=c.cur.map(([s,n],si)=>({id:`${pc.id}h${si}`,title:[s,s],items:Array.from({length:n},(_,j)=>{const tt=(c.lt&&c.lt[si]&&c.lt[si][j])||`Lesson ${j+1}`;return {id:`${pc.id}r${si}_${j}`,type:'lesson',title:[tt,tt],dur:Math.max(5,Math.round(c.h*60/c.lec)),preview:si===0&&j===0,hidden:false,vimeo:''}})}))});
   if(keep.length){d.courses=keep;const ids=new Set(keep.map(c=>c.id));d.quizzes=(d.quizzes||[]).filter(q=>ids.has(q.cid));(d.cohorts||[]).forEach(c=>{if(!ids.has(c.cid))c.cid=keep[0].id});(d.bundles||[]).forEach(b=>b.cids=(b.cids||[]).filter(x=>ids.has(x)))}
   d.siteSync=3;d.liveSince=Date.now();return d};
+ /* remove every sample record that came with the demo dashboard (keeps anything you added) */
+ const clean2=d=>{let S;try{S=seed()}catch(e){return d}const key=x=>x&&(x.id||x.code||x.no);
+  ['coupons','cohorts','gifts','carts','bundles','camps','leads','tickets','sresp','simRes','repLog','changes','renewals','payouts','trash','asess','alog','audit','devLog','comments','reviews'].forEach(k=>{
+   if(!Array.isArray(d[k])||!Array.isArray(S[k]))return;const ids=new Set(S[k].map(key));d[k]=d[k].filter(x=>!ids.has(key(x)))});
+  if(Array.isArray(d.admins)){const me=d.admins.find(a=>a.me)||d.admins[0];d.admins=d.admins.filter(a=>a===me||!(S.admins||[]).some(x=>x.id===a.id));if(me&&sb.email)me.email=sb.email}
+  const SC=window.ETQ_SITE_C||[],sj=x=>JSON.stringify(x);
+  (d.courses||[]).forEach(pc=>{const c=SC.find(x=>x.k===pc.site);if(!c)return;
+   if(pc.ins!==(c.ins||'i1')&&(S.instructors||[]).some(x=>x.id===pc.ins))pc.ins=c.ins||'i1';
+   if(!pc.learn||!pc.learn.length||(S.courses||[]).some(x=>sj(x.learn)===sj(pc.learn)))pc.learn=(c.l||[]).map(x=>[x[0],x[1]]);
+   if((S.courses||[]).some(x=>sj(x.lang)===sj(pc.lang)))pc.lang=['العربية والإنجليزية','Arabic and English']});
+  if(Array.isArray(d.instructors)){const used=new Set((d.courses||[]).map(c=>c.ins));d.instructors=d.instructors.filter(i=>used.has(i.id)||!(S.instructors||[]).some(x=>x.id===i.id))}
+  if(d.mail&&Array.isArray(d.mail.log))d.mail.log=[];if(d.bot&&Array.isArray(d.bot.logs))d.bot.logs=[];if(d.fun)Object.keys(d.fun).forEach(k=>d.fun[k]=0);
+  (d.sims||[]).forEach(x=>{if(x.stats)x.stats={}});d.qstat={};d.liveClean=2;return d};
+ geoCounts=function(){const base={},city={},CM={'مسقط':'muscat','صحار':'sohar','صلالة':'salalah','نزوى':'nizwa'};(DB.students||[]).forEach(s=>{const c=s.country||'OM';base[c]=(base[c]||0)+1;const ct=CM[s.city]||s.city;if(ct)city[ct]=(city[ct]||0)+1});if(!Object.keys(base).length)base.OM=0;return {base,city}};
  /* ---------- write changes ---------- */
  let timer=null,flight=null,dirty=false,failN=0;
  const push=async()=>{if(!SNAP)return;const R=rowsOf(DB),S=ser(R),plan=[];
@@ -73,14 +105,14 @@
  /* ---------- read changes made on the site ---------- */
  let pulling=false;
  const pull=async(force)=>{if(pulling||flight||dirty||timer&&!force)return;pulling=true;try{
-   const X=await fetchAll(),S=ser(remoteRows(X));
-   if(!force&&cj(S)===cj(SNAP))return;const d=merge(JSON.parse(JSON.stringify(DB)),X);
+   const X=await fetchAll(),S=ser(remoteRows(X)),sdc=cj(X.sd)!==cj(SD);SD=X.sd;
+   if(!force&&cj(S)===cj(SNAP)){if(sdc){try{buildHist();syncRender()}catch(e){}}return}const d=merge(JSON.parse(JSON.stringify(DB)),X);
    if(flight||dirty)return;
    SNAP=S;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}syncIn()}catch(e){console.error('pull',e);if(e&&e.status===401){out()}}finally{pulling=false}};
  /* ---------- start ---------- */
  const start=async()=>{$('ag-wt').textContent='جارٍ تحميل البيانات...';
-  let X;try{X=await fetchAll()}catch(e){return fail(e.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'صار خطأ في تحميل البيانات: '+(e.msg||e.err||''))}
-  const fresh=!X.content.some(r=>r.id==='m:admin');let d=JSON.parse(JSON.stringify(DB));if(fresh)d=firstRun(d);d=merge(d,X);
+  let X;try{X=await fetchAll();SD=X.sd}catch(e){return fail(e.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'صار خطأ في تحميل البيانات: '+(e.msg||e.err||''))}
+  const fresh=!X.content.some(r=>r.id==='m:admin');let d=JSON.parse(JSON.stringify(DB));if(fresh)d=firstRun(d);d=merge(d,X);if(d.liveClean!==2)clean2(d);
   if(fresh){d.courses.forEach(pc=>pc.stats={stu:0,comp:0,rat:0})}
   try{d=repair(ext(d))}catch(e){console.error(e)}
   DB=d;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}
