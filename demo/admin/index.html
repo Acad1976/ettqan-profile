@@ -3820,7 +3820,7 @@ VW.home=()=>{const S=series(RG),PV=prevSeries(RG),lab=labs(S),t=T,st=DB.settings
  <div class="pin"><div class="ch"><div class="lgt">${legendTot(S,PV)}</div><div class="acts"><div class="mtab" data-key="ctype"><button data-ct="area" class="${CTYPE==="area"?"on":""}">${t("خط","Line")}</button><button data-ct="bar" class="${CTYPE==="bar"?"on":""}">${t("أعمدة","Bars")}</button></div><button class="swl" data-cmp><span class="tg ${CMP?"on":""}"></span>${t("خط الأساس","Baseline")}</button></div></div>
  <div class="fig"><svg id="chart" role="img" aria-label="${esc(tx(KL[MET]))}"></svg><div class="anns" id="anns"></div><div class="tip" id="tip"></div></div>${cstats(S)}</div></div>
  <div class="card rise" style="--i:6"><div class="ch"><h2>${t("مهام اليوم","Today's tasks")}</h2><span class="sub">${tasks.length?t(`${tasks.length} مهام`,`${tasks.length} open`):""}</span></div>${tasks.length?tasks.map(([k,a,b,btn,act,hot])=>`<div class="task ${hot?"hot":""}"><span class="k"><i>${k}</i></span><div><b>${a}</b><span>${b}</span></div><button class="sb" data-a="${act}">${btn}</button></div>`).join(""):`<div class="task"><span class="k" style="color:var(--ok)"><i>✓</i></span><div><b>${t("لا شيء معلّق","Nothing pending")}</b><span>${t("كل المهام منجزة","All tasks done")}</span></div></div>`}
- <div class="sect"><div class="ch" style="margin-bottom:8px"><h2>${t("المتعلمون الآن","Learning right now")}</h2><span class="live"><i></i>${t("مباشر","Live")}</span></div><div class="lnow"><b id="lnow">23</b><span>${t("طالباً يشاهدون دروساً في هذه اللحظة","students are watching lessons now")}</span></div><div class="ticks" id="lnb" style="margin-top:10px">${Array.from({length:28},(_,i)=>`<i style="height:${30+Math.round(Math.abs(Math.sin(i*.7))*60)}%"></i>`).join("")}</div></div></div></section>
+ <div class="sect"><div class="ch" style="margin-bottom:8px"><h2>${t("المتعلمون الآن","Learning right now")}</h2><span class="live"><i></i>${t("مباشر","Live")}</span></div><div class="lnow"><b id="lnow">${window.ETQ_LIVENOW?ETQ_LIVENOW():23}</b><span>${t("طالباً يشاهدون دروساً في هذه اللحظة","students are watching lessons now")}</span></div><div class="ticks" id="lnb" style="margin-top:10px">${Array.from({length:28},(_,i)=>`<i style="height:${window.ETQ_LIVENOW?4:30+Math.round(Math.abs(Math.sin(i*.7))*60)}%"></i>`).join("")}</div></div></div></section>
  <section class="row2"><div class="card rise" style="--i:7"><div class="ch"><div><h2>${t("مسار الطالب","Student journey")}</h2><div class="sub">${t("من أول زيارة إلى التسجيل المدفوع. اضغط على مرحلة لتفاصيلها","From first visit to paid enrollment. Click a step for details")}</div></div><span class="sub">${tx(PERL[RG])}</span></div><div class="flow"><svg id="flow" role="img" aria-label="${t("مسار الطالب","Student journey")}"></svg></div><div class="fins">${ic("chart")}<span id="fins">${flowNote(S)}</span></div></div>
  <div class="card rise" style="--i:8"><div class="ch"><div><h2>${t("مصادر الإيراد","Revenue breakdown")}</h2><div class="sub">${tx(PERL[RG])}</div></div><div class="mtab" data-key="kt"><button data-kt="crs" class="${KT==="crs"?"on":""}">${t("حسب الدورة","By course")}</button><button data-kt="ctry" class="${KT==="ctry"?"on":""}">${t("حسب الدولة","By country")}</button></div></div><div id="knobs">${knobs(S)}</div></div></section>
  <section class="row2"><div class="card rise" style="--i:9"><div class="ch"><div><h2>${t("أداء الدورات","Course performance")}</h2><div class="sub">${t("اضغط على العمود للترتيب، وعلى الدورة لفتحها","Sort by column; click a course to open it")}</div></div><button class="lnk" data-go="courses">${t("إدارة الدورات","Manage courses")}</button></div>${coursePerf(S)}</div>
@@ -3920,22 +3920,22 @@ function draw(){const s=$("chart");if(!s)return;const S=series(RG),PV=prevSeries
 /* funnel flow */
 const FL=[["زيارات الموقع","Site visits"],["صفحة الدورة","Course page"],["أضاف للسلة","Added to cart"],["بدأ الدفع","Checkout"],["دفع وسجّل","Enrolled"]],FLS=[["الزيارات","Visits"],["الصفحة","Page"],["السلة","Cart"],["الدفع","Checkout"],["التسجيل","Enrolled"]];
 const funnel=S=>["visits","views","cart","checkout","paid"].map(k=>tot(S,k));
-function flowNote(S,i){const f=funnel(S||series(RG));if(i==null){let w=1,wr=1;for(let j=1;j<5;j++){const r=f[j]/f[j-1];if(r<wr){wr=r;w=j}}return T(`التحويل الكلي <b class="jk">${(f[4]/f[0]*100).toFixed(2)}%</b>. أكبر تسرّب بين «${FL[w-1][0]}» و«${FL[w][0]}»: يكمل ${(wr*100).toFixed(1)}% فقط، وهذا أول مكان يستحق التحسين.`,`Overall conversion <b class="jk">${(f[4]/f[0]*100).toFixed(2)}%</b>. The biggest drop is from “${FL[w-1][1]}” to “${FL[w][1]}”: only ${(wr*100).toFixed(1)}% continue. Improve this first.`)}
- return i?T(`<b>${FL[i][0]}</b>: <b class="jk">${fmt(f[i])}</b>، أي ${(f[i]/f[i-1]*100).toFixed(1)}% من المرحلة السابقة و${(f[i]/f[0]*100).toFixed(2)}% من كل الزيارات. خسرنا هنا <b class="jk">${fmt(f[i-1]-f[i])}</b>.`,`<b>${FL[i][1]}</b>: <b class="jk">${fmt(f[i])}</b>, ${(f[i]/f[i-1]*100).toFixed(1)}% of the previous step and ${(f[i]/f[0]*100).toFixed(2)}% of all visits. We lost <b class="jk">${fmt(f[i-1]-f[i])}</b> here.`):T(`<b>${FL[0][0]}</b>: <b class="jk">${fmt(f[0])}</b> زيارة. كل زيارة وكل نقرة تُسجَّل كحدث في الموقع، ومنها تُحسب نسبة كل مرحلة.`,`<b>${FL[0][1]}</b>: <b class="jk">${fmt(f[0])}</b> visits. Every visit and click is logged as an event, and each step's rate is computed from those events.`)}
+function flowNote(S,i){const f=funnel(S||series(RG));if(i==null){let w=1,wr=1;for(let j=1;j<5;j++){const r=(f[j-1]?f[j]/f[j-1]:1);if(r<wr){wr=r;w=j}}return T(`التحويل الكلي <b class="jk">${((f[0]?f[4]/f[0]:0)*100).toFixed(2)}%</b>. أكبر تسرّب بين «${FL[w-1][0]}» و«${FL[w][0]}»: يكمل ${(wr*100).toFixed(1)}% فقط، وهذا أول مكان يستحق التحسين.`,`Overall conversion <b class="jk">${((f[0]?f[4]/f[0]:0)*100).toFixed(2)}%</b>. The biggest drop is from “${FL[w-1][1]}” to “${FL[w][1]}”: only ${(wr*100).toFixed(1)}% continue. Improve this first.`)}
+ return i?T(`<b>${FL[i][0]}</b>: <b class="jk">${fmt(f[i])}</b>، أي ${((f[i-1]?f[i]/f[i-1]:0)*100).toFixed(1)}% من المرحلة السابقة و${((f[0]?f[i]/f[0]:0)*100).toFixed(2)}% من كل الزيارات. خسرنا هنا <b class="jk">${fmt(f[i-1]-f[i])}</b>.`,`<b>${FL[i][1]}</b>: <b class="jk">${fmt(f[i])}</b>, ${((f[i-1]?f[i]/f[i-1]:0)*100).toFixed(1)}% of the previous step and ${((f[0]?f[i]/f[0]:0)*100).toFixed(2)}% of all visits. We lost <b class="jk">${fmt(f[i-1]-f[i])}</b> here.`):T(`<b>${FL[0][0]}</b>: <b class="jk">${fmt(f[0])}</b> زيارة. كل زيارة وكل نقرة تُسجَّل كحدث في الموقع، ومنها تُحسب نسبة كل مرحلة.`,`<b>${FL[0][1]}</b>: <b class="jk">${fmt(f[0])}</b> visits. Every visit and click is logged as an event, and each step's rate is computed from those events.`)}
 function drawFlow(){const s=$("flow");if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const f=funnel(series(RG)),n=5,rtl=L==="ar",top=62,bot=14,mid=top+(H-top-bot)/2,mh=H-top-bot,X=p=>rtl?W-p:p,cw=W/n,hh=v=>Math.max(5,Math.sqrt(v/f[0])*mh),pl=cw*.22;
  const tp=[];for(let i=0;i<n;i++){const h=hh(f[i]);tp.push([i?i*cw+pl:0,mid-h/2],[i<n-1?(i+1)*cw-pl:W,mid-h/2])}
  const path=(pts,start)=>{let d="";pts.forEach(([p,y],i)=>{if(i===0){d+=(start?"M":" L")+`${X(p).toFixed(1)},${y.toFixed(1)}`;return}const[pp,py]=pts[i-1];if(i%2===1)d+=` L${X(p).toFixed(1)},${y.toFixed(1)}`;else{const m=(pp+p)/2;d+=` C${X(m).toFixed(1)},${py.toFixed(1)} ${X(m).toFixed(1)},${y.toFixed(1)} ${X(p).toFixed(1)},${y.toFixed(1)}`}});return d};
- const bp=tp.map(([p,y])=>[p,2*mid-y]).reverse();let worst=1,wr=1;for(let j=1;j<n;j++){const r=f[j]/f[j-1];if(r<wr){wr=r;worst=j}}
+ const bp=tp.map(([p,y])=>[p,2*mid-y]).reverse();let worst=1,wr=1;for(let j=1;j<n;j++){const r=(f[j-1]?f[j]/f[j-1]:1);if(r<wr){wr=r;worst=j}}
  let g=`<defs><linearGradient id="fg" x1="${rtl?1:0}" x2="${rtl?0:1}"><stop offset="0" stop-color="var(--s1l)"/><stop offset=".55" stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s1d)"/></linearGradient><clipPath id="fclip"><rect id="fcr" x="${rtl?W:0}" y="0" width="0" height="${H}"/></clipPath></defs>`;
  for(let i=0;i<n;i++){const c=X((i+.5)*cw),x0=rtl?W-(i+1)*cw:i*cw;g+=`<g class="stg ${FSEL===i?"on":""}" data-fs="${i}"><rect class="col" x="${x0}" y="0" width="${cw}" height="${H}" rx="10"/><rect class="hit" x="${x0}" y="0" width="${cw}" height="${H}"/><text x="${c}" y="16" text-anchor="middle" font-size="12" class="c-lab">${esc(tx(W<520?FLS[i]:FL[i]))}</text><text x="${c}" y="40" text-anchor="middle" font-size="${W<480?14:17}" font-weight="600" class="c-head" font-family="Jeko,sans-serif">${fmt(f[i])}</text></g>`;if(i)g+=`<line x1="${X(i*cw)}" x2="${X(i*cw)}" y1="50" y2="${H-4}" class="c-grid"/>`}
  g+=`<g clip-path="url(#fclip)" pointer-events="none"><path d="${path(tp,1)}${path(bp,0)}Z" fill="url(#fg)"/><path class="flowln" d="M${X(0)},${mid} L${X(W)},${mid}" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round" fill="none"/></g>`;
- for(let i=1;i<n;i++){const c=X(i*cw),pc=(f[i]/f[i-1]*100).toFixed(i>2?0:1)+"%",bad=i===worst;g+=`<g pointer-events="none"><rect x="${c-22}" y="${mid-10}" width="44" height="20" rx="10" class="c-card" stroke="${bad?"var(--bad)":"var(--line2)"}"/><text x="${c}" y="${mid+4}" text-anchor="middle" font-size="11" font-family="Jeko,sans-serif" font-weight="600" fill="${bad?"var(--bad)":"var(--mute)"}">${pc}</text></g>`}
+ for(let i=1;i<n;i++){const c=X(i*cw),pc=((f[i-1]?f[i]/f[i-1]:0)*100).toFixed(i>2?0:1)+"%",bad=i===worst;g+=`<g pointer-events="none"><rect x="${c-22}" y="${mid-10}" width="44" height="20" rx="10" class="c-card" stroke="${bad?"var(--bad)":"var(--line2)"}"/><text x="${c}" y="${mid+4}" text-anchor="middle" font-size="11" font-family="Jeko,sans-serif" font-weight="600" fill="${bad?"var(--bad)":"var(--mute)"}">${pc}</text></g>`}
  s.innerHTML=g;const rr=s.querySelector("#fcr");if(matchMedia("(prefers-reduced-motion: reduce)").matches||drawFlow.done===RG+L){rr.setAttribute("x",0);rr.setAttribute("width",W)}else{drawFlow.done=RG+L;const t0=performance.now();const an=now=>{const k=clamp((now-t0-200)/1100,0,1),e=1-Math.pow(1-k,3),w=W*e;rr.setAttribute("width",w);rr.setAttribute("x",rtl?W-w:0);if(k<1)requestAnimationFrame(an)};requestAnimationFrame(an)}}
 /* knob breakdown */
 function geoCounts(){const base={OM:3226,SA:520,AE:390,KW:96,QA:84,BH:62,EG:58,YE:44},city={muscat:1610,sohar:360,salalah:300,nizwa:250,sur:170,ibri:130,buraimi:110,rustaq:120,ibra:96,khasab:30,duqm:28,haima:22,riyadh:260,jeddah:160,dammam:100,dubai:230,abudhabi:160,kuwait:96,doha:84,manama:62,cairo:58};
  DB.students.filter(s=>s.live).forEach(s=>{base[s.country]=(base[s.country]||0)+1;if(s.city)city[s.city]=(city[s.city]||0)+1});return {base,city}}
 function knobs(S){let rows;if(KT==="crs"){const pub=DB.courses.filter(c=>c.status==="pub");rows=courseSplit(S).filter(r=>r.c.status==="pub").map(r=>{const ix=pub.indexOf(r.c);return {img:cImg(r.c),l:r.c.code,v:r.rev,go:"course/"+r.c.id,col:`var(--s${ix<5?ix+1:6})`}}).sort((a,b)=>b.v-a.v)}
- else{const g=geoCounts().base,ts=sum(Object.values(g)),rv=tot(S,"rev");const FX=["OM","SA","AE","KW","QA"];rows=FX.map((c,i)=>({l:tx(CTRY[c]),v:Math.round(rv*(g[c]||0)/ts/5)*5,col:`var(--s${i+1})`}));const ot=Object.entries(g).filter(([c])=>!FX.includes(c)).reduce((a,[,n])=>a+n,0);if(ot)rows.push({l:T("دول أخرى","Other countries"),v:Math.round(rv*ot/ts/5)*5,col:"var(--s6)"});rows.sort((a,b)=>b.v-a.v)}
+ else{const g=geoCounts().base,ts=sum(Object.values(g)),rv=tot(S,"rev");const FX=["OM","SA","AE","KW","QA"];rows=FX.map((c,i)=>({l:tx(CTRY[c]),v:Math.round(rv*(g[c]||0)/(ts||1)/5)*5,col:`var(--s${i+1})`}));const ot=Object.entries(g).filter(([c])=>!FX.includes(c)).reduce((a,[,n])=>a+n,0);if(ot)rows.push({l:T("دول أخرى","Other countries"),v:Math.round(rv*ot/(ts||1)/5)*5,col:"var(--s6)"});rows.sort((a,b)=>b.v-a.v)}
  const mx=Math.max(...rows.map(r=>r.v)),tt=sum(rows.map(r=>r.v))||1;
  const top=rows[0];
  return `<div class="kn2"><div class="ksh">${rows.map((r,i)=>`<i style="flex:${Math.max(.6,r.v/tt*100)};background:${r.col}" title="${esc(r.l)} ${Math.round(r.v/tt*100)}%"></i>`).join("")}</div>
@@ -3943,7 +3943,7 @@ function knobs(S){let rows;if(KT==="crs"){const pub=DB.courses.filter(c=>c.statu
  ${rows.map((r,i)=>`<button class="r" style="--i:${i}" ${r.go?`data-go="${r.go}"`:""}><i class="sw" style="background:${r.col}"></i><span class="nm">${r.img?`<img src="${r.img}" alt="">`:""}${esc(r.l)}</span><span class="bar"><u style="width:${Math.max(2,r.v/mx*100)}%;background:${r.col}"></u></span><b class="jk">${fmt(conv(r.v,baseCur()))} <small>${curSym(baseCur())}</small></b><em class="jk">${Math.round(r.v/tt*100)}%</em></button>`).join("")}</div>`}
 /* course performance */
 function coursePerf(S){const rows=sortRows("cp",courseSplit(S),(r,k)=>k==="c"?r.c.code:k==="rat"?r.c.stats.rat:k==="comp"?r.c.stats.comp:r[k],{k:"rev",d:-1}),mx=Math.max(...rows.map(r=>r.rev))||1;
- const tr=c=>{const R=rng(c.id.charCodeAt(1)*97),v=Array.from({length:12},(_,j)=>c.stats.stu/12*(.6+j*.07)*(.85+R()*.3)),W=84,H=26,a=Math.max(...v),b=Math.min(...v),rtl=L==="ar",x=i=>{const f=i/11;return (rtl?1-f:f)*W},y=n=>H-3-(n-b)/((a-b)||1)*(H-6);return `<svg width="${W}" height="${H}" style="display:block"><path d="M${sbody(v.map((n,i)=>[x(i),y(n)]))}" fill="none" stroke="var(--s1)" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x(11)}" cy="${y(v[11])}" r="2.5" fill="var(--s1)"/></svg>`};
+ const tr=c=>{const R=rng(c.id.charCodeAt(1)*97),v=window.ETQ_TREND?ETQ_TREND(c):Array.from({length:12},(_,j)=>c.stats.stu/12*(.6+j*.07)*(.85+R()*.3)),W=84,H=26,a=Math.max(...v),b=Math.min(...v),rtl=L==="ar",x=i=>{const f=i/11;return (rtl?1-f:f)*W},y=n=>H-3-(n-b)/((a-b)||1)*(H-6);return `<svg width="${W}" height="${H}" style="display:block"><path d="M${sbody(v.map((n,i)=>[x(i),y(n)]))}" fill="none" stroke="var(--s1)" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x(11)}" cy="${y(v[11])}" r="2.5" fill="var(--s1)"/></svg>`};
  const stc={pub:["منشورة","Published","t-o"],draft:["مسودة","Draft","t-n"],hidden:["مخفية","Hidden","t-w"]};
  return table([{h:["الدورة","Course"],sort:"c",v:r=>`<div class="crs"><span class="rk">${rows.indexOf(r)+1}</span><img src="${cImg(r.c)}" alt=""><div><b>${esc(r.c.code)} ${r.c.status!=="pub"?pill(tx(stc[r.c.status].slice(0,2)),stc[r.c.status][2]):""}</b><span>${esc(cTitle(r.c))}</span></div></div>`},{h:["الاتجاه","Trend"],cls:"hide-s",v:r=>tr(r.c)},{h:["الإيراد","Revenue"],sort:"rev",cls:"num",v:r=>`<div class="cbar"><u style="width:${Math.max(4,r.rev/mx*70)}px"></u>${money(r.rev)}</div>`},{h:["التسجيلات","Enrolled"],sort:"n",cls:"num",v:r=>`<b class="jk" style="font-weight:500">${r.n}</b>`},{h:["الإكمال","Completion"],sort:"comp",cls:"num",v:r=>`<div class="rc">${ring(r.c.stats.comp)}<span class="jk">${r.c.stats.comp}%</span></div>`},{h:["التقييم","Rating"],sort:"rat",cls:"num hide-s",v:r=>`${stars(r.c.stats.rat)} <span class="jk faint">${r.c.stats.rat}</span>`}],rows,{id:"cp",click:r=>"course/"+r.c.id})}
 /* activity */
@@ -3959,7 +3959,7 @@ function simTick(){if(!LIVE)return;SIMEV.forEach(e=>e.fresh=false);DB.ev.forEach
 const OST={paid:[["مدفوع","Paid"],"t-o"],pend:[["بانتظار أموال باي","Awaiting Amwal Pay"],"t-w"],fail:[["فشل الدفع","Payment failed"],"t-b"],refund:[["مسترد","Refunded"],"t-n"]};
 function ordersTable(rows,id){return table([{h:["الطلب","Order"],v:o=>{const s=sg(o.sid);return `<div class="who">${s?avatar(s):""}<div><b>${s?esc(tx(s.name)):"—"}</b><span>#${o.no} · ${ago(o.at)}</span></div></div>`}},{h:["الدورة","Course"],v:o=>esc(course(o.cid)?.code||"—")},{h:["الكوبون","Coupon"],cls:"hide-s",v:o=>o.coupon?`<span class="code">${esc(o.coupon)}</span>`:`<span class="faint">—</span>`},{h:["المبلغ","Amount"],cls:"num",v:o=>money(o.amt-(o.disc||0))+(o.paidCur&&o.paidCur!==baseCur()?`<div class="faint" style="font-size:11.5px">${money(o.amt-(o.disc||0),o.paidCur,1)}</div>`:"")},{h:["الحالة","Status"],v:o=>pill(tx(OST[o.st][0]),OST[o.st][1])},{h:["",""],v:o=>`<div class="acts" style="justify-content:flex-end">${o.st==="pend"?`<button class="hold" data-hold="opaid:${o.no}">${T("اضغط مطوّلاً للتأكيد","Hold to confirm")}</button>`:""}<button class="icb" data-a="order:${o.no}" aria-label="${T("التفاصيل","Details")}">${ic("chev")}</button></div>`}],rows,{id:"ot"+id})}
 /* ---------- analytics ---------- */
-const HM=(()=>{const R=rng(5);return [0,1,2,3,4,5,6].map(d=>Array.from({length:12},(_,h)=>{const base=[.05,.03,.04,.12,.3,.38,.42,.55,.82,1,.86,.4][h],wk=d===5?.55:d===6?.78:1;return Math.round(base*wk*(.75+R()*.5)*72)}))})();
+const HM=[0,1,2,3,4,5,6].map(()=>Array(12).fill(0));
 const DAYS=[["الأحد","Sun"],["الاثنين","Mon"],["الثلاثاء","Tue"],["الأربعاء","Wed"],["الخميس","Thu"],["الجمعة","Fri"],["السبت","Sat"]];
 const hrl=h=>`${String(h*2).padStart(2,"0")}`;
 VW.analytics=()=>{const t=T,mx=Math.max(...HM.flat()),ramp=["var(--soft2)","color-mix(in srgb,var(--s1) 18%,var(--card))","color-mix(in srgb,var(--s1) 34%,var(--card))","color-mix(in srgb,var(--s1) 52%,var(--card))","color-mix(in srgb,var(--s1) 74%,var(--card))","var(--s1)"];let pk=[0,0];HM.forEach((r,i)=>r.forEach((v,j)=>{if(v>HM[pk[0]][pk[1]])pk=[i,j]}));
@@ -5796,7 +5796,7 @@ if(bc)bc.onmessage=syncSoon;
 window.addEventListener("storage",e=>{if(e.key===KEY)syncSoon()});
 /* ---------- timers ---------- */
 setInterval(()=>{if(MODE==="admin"&&V==="home"&&!document.hidden)simTick()},6500);
-setInterval(()=>{const n=$("lnow");if(!n||document.hidden)return;const live=DB.enr.filter(e=>e.live&&Date.now()-e.last<30*6e4).length;n.textContent=Math.max(1,Math.round(19+Math.sin(Date.now()/9e4)*5+Math.random()*3)+live);const b=qa("#lnb i");if(b.length){b.shift();const x=b[0].parentElement;x.appendChild(x.firstElementChild);x.lastElementChild.style.height=(30+Math.round(Math.random()*65))+"%"}},2600);
+setInterval(()=>{const n=$("lnow");if(!n||document.hidden)return;const live=DB.enr.filter(e=>e.live&&Date.now()-e.last<30*6e4).length;n.textContent=window.ETQ_LIVENOW?ETQ_LIVENOW():live;const b=qa("#lnb i");if(b.length){b.shift();const x=b[0].parentElement;x.appendChild(x.firstElementChild);x.lastElementChild.style.height=(window.ETQ_LIVENOW?Math.min(95,4+ETQ_LIVENOW()*12):30+Math.round(Math.random()*65))+"%"}},2600);
 let RZ=null;window.addEventListener("resize",()=>{clearTimeout(RZ);RZ=setTimeout(redraw,120)});
 window.addEventListener("hashchange",()=>{closeM();closeD();palClose();parseHash();render()});
 /* ---------- boot ---------- */
@@ -5827,7 +5827,7 @@ window.SBC=(url,key,store)=>{let ses=null,OUT=null,refreshing=null;
  const rest=async(path,o={})=>{let tk=await token();let r=await req('/rest/v1/'+path,{...o,tok:tk});
   if(r.status===401&&ses&&tk){ses.expires_at=0;tk=await token();if(tk)r=await req('/rest/v1/'+path,{...o,tok:tk})}return r};
  const enc=encodeURIComponent;
- return {get ses(){return ses},onOut:f=>{OUT=f},
+ return {get ses(){return ses},get email(){try{return JSON.parse(atob(ses.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||''}catch(e){return ''}},onOut:f=>{OUT=f},
   signUp:(email,password,data)=>req('/auth/v1/signup',{m:'POST',b:{email,password,data}}).then(r=>{if(r.ok&&r.data&&r.data.access_token)keep(r.data);return r}),
   signIn:(email,password)=>req('/auth/v1/token?grant_type=password',{m:'POST',b:{email,password}}).then(r=>{if(r.ok&&r.data&&r.data.access_token)keep(r.data);return r}),
   signOut:()=>{const t=ses&&ses.access_token;keep(null);if(t)req('/auth/v1/logout',{m:'POST',tok:t})},
@@ -5912,12 +5912,29 @@ window.ETQ_SITE_C=C})()</script>
  const T2=(a,e)=>{try{return T(a,e)}catch(x){return a}};
  const say=(m,k)=>{try{toast(m,k)}catch(e){console.warn(m)}};
  simTick=function(){};try{SIMEV=[]}catch(e){}
+ let SD=[];
+ const dk=ms=>{const x=new Date(ms);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+ buildHist=function(){const N=730,days=[],idx={},t0=new Date();t0.setHours(0,0,0,0);
+  for(let i=0;i<N;i++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-(N-1-i)).getTime(),o={d,rev:0,enr:0,stu:0,comp:0,visits:0,views:0,cart:0,checkout:0,paid:0};days.push(o);idx[dk(d)]=o}
+  const at=ms=>ms?idx[dk(+ms)]:null;
+  (DB.orders||[]).forEach(o=>{if(o.st!=='paid')return;const x=at(o.at);if(x){x.rev+=(+o.amt||0)-(+o.disc||0);x.paid++}});
+  (DB.enr||[]).forEach(e=>{const x=at(e.at);if(x)x.enr++});
+  (DB.students||[]).forEach(s=>{const x=at(s.joined);if(x)x.stu++});
+  const M={visit:'visits',view:'views',cart:'cart',checkout:'checkout'};SD.forEach(r=>{const x=idx[r.day];if(x&&M[r.k])x[M[r.k]]+=+r.n||0});
+  const E=(DB.enr||[]).map(e=>[+e.at||0,+e.completed||0]);days.forEach(x=>{const end=x.d+864e5;let a=0,c=0;E.forEach(([s0,f])=>{if(s0<end){a++;if(f&&f<end)c++}});x.comp=a?+(c/a*100).toFixed(1):0});
+  days.forEach(x=>x.rev=Math.round(x.rev*1000)/1000);HIST=days;
+  try{HM.forEach(r=>r.fill(0));(DB.ev||[]).forEach(e=>{if(!e.at||e.t==='signup')return;const x=new Date(+e.at);HM[x.getDay()][Math.floor(x.getHours()/2)]++})}catch(e){}};
+ prevSeries=function(r){const N=HIST.length;if(r!=='m12'){const n=r==='d7'?7:30;return HIST.slice(N-2*n,N-n)}const out=[],end=new Date(HIST[N-1].d);
+  for(let m=23;m>=12;m--){const a=new Date(end.getFullYear(),end.getMonth()-m,1).getTime(),b=new Date(end.getFullYear(),end.getMonth()-m+1,1).getTime();out.push(agg(HIST.filter(x=>x.d>=a&&x.d<b),a))}return out};
+ window.ETQ_TREND=c=>{const now=new Date(),out=[];for(let m=11;m>=0;m--){const a=new Date(now.getFullYear(),now.getMonth()-m,1).getTime(),b=new Date(now.getFullYear(),now.getMonth()-m+1,1).getTime();out.push((DB.enr||[]).filter(e=>e.cid===c.id&&e.at>=a&&e.at<b).length)}return out};
+ window.ETQ_LIVENOW=()=>(DB.enr||[]).filter(e=>Date.now()-(+e.last||0)<30*6e4).length;
  /* ---------- rows <-> platform objects ---------- */
  const evId=e=>e._id||('x'+Math.round(+e.at||0)+'_'+(e.t||'')+'_'+(e.sid||'')+'_'+(e.cid||''));
  const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{}};
   (d.courses||[]).forEach(pc=>R.content['c:'+pc.id]={id:'c:'+pc.id,pub:true,data:pc});
   R.content['m:quizzes']={id:'m:quizzes',pub:false,data:d.quizzes||[]};
   R.content['m:qt']={id:'m:qt',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,tx2(q.title,1)]))};
+  R.content['m:qz']={id:'m:qz',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,{title:q.title,pass:q.pass,qs:(q.qs||[]).map(x=>({t:x.t,o:x.o,a:x.a}))}]))};
   R.content['m:instructors']={id:'m:instructors',pub:true,data:d.instructors||[]};
   const rest={};Object.keys(d).forEach(k=>{if(!SYNC.includes(k))rest[k]=d[k]});R.content['m:admin']={id:'m:admin',pub:false,data:rest};
   (d.students||[]).forEach(s=>{const x={...s};delete x.pw;R.students[s.id]={id:s.id,email:String(s.email||'').trim()||(s.id+'@no-email.local'),active:s.active!==false,data:x}});
@@ -5936,8 +5953,8 @@ window.ETQ_SITE_C=C})()</script>
  let SNAP=null;
  /* ---------- read everything ---------- */
  const all=async(t,q)=>{let out=[],from=0;for(;;){const r=await sb.sel(t,q+'&limit=1000&offset='+from);if(!r.ok)throw r;out=out.concat(r.data);if(r.data.length<1000)return out;from+=1000}};
- const fetchAll=async()=>{const [content,students,enr,orders,certs,ev,notes]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data})]);
-  return {content,students,enr,orders,certs,ev,notes}};
+ const fetchAll=async()=>{const [content,students,enr,orders,certs,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
+  return {content,students,enr,orders,certs,ev,notes,sd}};
  const merge=(base,X)=>{const d=base,cm=Object.fromEntries(X.content.map(r=>[r.id,r.data]));
   if(cm['m:admin'])Object.assign(d,cm['m:admin']);
   const cs=X.content.filter(r=>r.id.startsWith('c:')).map(r=>r.data);if(cs.length)d.courses=cs.sort((a,b)=>(d.courses.findIndex(c=>c.id===a.id)+1||999)-(d.courses.findIndex(c=>c.id===b.id)+1||999));
@@ -5948,6 +5965,7 @@ window.ETQ_SITE_C=C})()</script>
   d.certs=X.certs.map(r=>({...r.data,no:r.id}));
   d.ev=X.ev.map(r=>({...r.data,at:+r.data.at||r.at,_id:r.id})).sort((a,b)=>a.at-b.at);
   d.notes=X.notes.map(r=>({...r.data,id:r.id})).sort((a,b)=>b.at-a.at);
+  (d.coupons||[]).forEach(cp=>{cp.used=d.orders.filter(o=>o.st==='paid'&&String(o.coupon||'').toUpperCase()===String(cp.code).toUpperCase()).length});
   d.courses.forEach(pc=>{const n=d.enr.filter(e=>e.cid===pc.id).length;pc.stats=Object.assign({stu:0,comp:0,rat:0},pc.stats||{},{stu:n,comp:d.enr.filter(e=>e.cid===pc.id&&e.completed).length})});
   return d};
  /* ---------- first run: take the real courses from the site, drop the sample people ---------- */
@@ -5956,10 +5974,24 @@ window.ETQ_SITE_C=C})()</script>
   const SC=(window.ETQ_SITE_C||[]).filter(c=>!c.soon),keep=[];
   SC.forEach(c=>{let pc=d.courses.find(x=>x.site===c.k)||d.courses.find(x=>x.badge===AL[c.k]&&!x.site&&!keep.includes(x));
    if(!pc){pc={id:'c'+c.k.replace(/\W/g,''),badge:AL[c.k],img:null,ins:'i1',photo:'t1',level:['متوسط','Intermediate'],lang:['العربية والإنجليزية','Arabic and English'],cert:true,tpl:'tp1',learn:[]};d.courses.push(pc)}
-   keep.push(pc);Object.assign(pc,{site:c.k,code:c.code,title:[c.t[0],c.t[1]],desc:[c.d[0],c.d[1]],price:Math.round(c.price/RATE*1000)/1000,status:'pub',stats:{stu:0,comp:0,rat:0}});
+   keep.push(pc);Object.assign(pc,{ins:c.ins||'i1',site:c.k,code:c.code,title:[c.t[0],c.t[1]],desc:[c.d[0],c.d[1]],learn:(c.l||[]).map(x=>[x[0],x[1]]),price:Math.round(c.price/RATE*1000)/1000,status:'pub',stats:{stu:0,comp:0,rat:0}});
    pc.chapters=c.cur.map(([s,n],si)=>({id:`${pc.id}h${si}`,title:[s,s],items:Array.from({length:n},(_,j)=>{const tt=(c.lt&&c.lt[si]&&c.lt[si][j])||`Lesson ${j+1}`;return {id:`${pc.id}r${si}_${j}`,type:'lesson',title:[tt,tt],dur:Math.max(5,Math.round(c.h*60/c.lec)),preview:si===0&&j===0,hidden:false,vimeo:''}})}))});
   if(keep.length){d.courses=keep;const ids=new Set(keep.map(c=>c.id));d.quizzes=(d.quizzes||[]).filter(q=>ids.has(q.cid));(d.cohorts||[]).forEach(c=>{if(!ids.has(c.cid))c.cid=keep[0].id});(d.bundles||[]).forEach(b=>b.cids=(b.cids||[]).filter(x=>ids.has(x)))}
   d.siteSync=3;d.liveSince=Date.now();return d};
+ /* remove every sample record that came with the demo dashboard (keeps anything you added) */
+ const clean2=d=>{let S;try{S=seed()}catch(e){return d}const key=x=>x&&(x.id||x.code||x.no);
+  ['coupons','cohorts','gifts','carts','bundles','camps','leads','tickets','sresp','simRes','repLog','changes','renewals','payouts','trash','asess','alog','audit','devLog','comments','reviews'].forEach(k=>{
+   if(!Array.isArray(d[k])||!Array.isArray(S[k]))return;const ids=new Set(S[k].map(key));d[k]=d[k].filter(x=>!ids.has(key(x)))});
+  if(Array.isArray(d.admins)){const me=d.admins.find(a=>a.me)||d.admins[0];d.admins=d.admins.filter(a=>a===me||!(S.admins||[]).some(x=>x.id===a.id));if(me&&sb.email)me.email=sb.email}
+  const SC=window.ETQ_SITE_C||[],sj=x=>JSON.stringify(x);
+  (d.courses||[]).forEach(pc=>{const c=SC.find(x=>x.k===pc.site);if(!c)return;
+   if(pc.ins!==(c.ins||'i1')&&(S.instructors||[]).some(x=>x.id===pc.ins))pc.ins=c.ins||'i1';
+   if(!pc.learn||!pc.learn.length||(S.courses||[]).some(x=>sj(x.learn)===sj(pc.learn)))pc.learn=(c.l||[]).map(x=>[x[0],x[1]]);
+   if((S.courses||[]).some(x=>sj(x.lang)===sj(pc.lang)))pc.lang=['العربية والإنجليزية','Arabic and English']});
+  if(Array.isArray(d.instructors)){const used=new Set((d.courses||[]).map(c=>c.ins));d.instructors=d.instructors.filter(i=>used.has(i.id)||!(S.instructors||[]).some(x=>x.id===i.id))}
+  if(d.mail&&Array.isArray(d.mail.log))d.mail.log=[];if(d.bot&&Array.isArray(d.bot.logs))d.bot.logs=[];if(d.fun)Object.keys(d.fun).forEach(k=>d.fun[k]=0);
+  (d.sims||[]).forEach(x=>{if(x.stats)x.stats={}});d.qstat={};d.liveClean=2;return d};
+ geoCounts=function(){const base={},city={},CM={'مسقط':'muscat','صحار':'sohar','صلالة':'salalah','نزوى':'nizwa'};(DB.students||[]).forEach(s=>{const c=s.country||'OM';base[c]=(base[c]||0)+1;const ct=CM[s.city]||s.city;if(ct)city[ct]=(city[ct]||0)+1});if(!Object.keys(base).length)base.OM=0;return {base,city}};
  /* ---------- write changes ---------- */
  let timer=null,flight=null,dirty=false,failN=0;
  const push=async()=>{if(!SNAP)return;const R=rowsOf(DB),S=ser(R),plan=[];
@@ -5977,14 +6009,14 @@ window.ETQ_SITE_C=C})()</script>
  /* ---------- read changes made on the site ---------- */
  let pulling=false;
  const pull=async(force)=>{if(pulling||flight||dirty||timer&&!force)return;pulling=true;try{
-   const X=await fetchAll(),S=ser(remoteRows(X));
-   if(!force&&cj(S)===cj(SNAP))return;const d=merge(JSON.parse(JSON.stringify(DB)),X);
+   const X=await fetchAll(),S=ser(remoteRows(X)),sdc=cj(X.sd)!==cj(SD);SD=X.sd;
+   if(!force&&cj(S)===cj(SNAP)){if(sdc){try{buildHist();syncRender()}catch(e){}}return}const d=merge(JSON.parse(JSON.stringify(DB)),X);
    if(flight||dirty)return;
    SNAP=S;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}syncIn()}catch(e){console.error('pull',e);if(e&&e.status===401){out()}}finally{pulling=false}};
  /* ---------- start ---------- */
  const start=async()=>{$('ag-wt').textContent='جارٍ تحميل البيانات...';
-  let X;try{X=await fetchAll()}catch(e){return fail(e.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'صار خطأ في تحميل البيانات: '+(e.msg||e.err||''))}
-  const fresh=!X.content.some(r=>r.id==='m:admin');let d=JSON.parse(JSON.stringify(DB));if(fresh)d=firstRun(d);d=merge(d,X);
+  let X;try{X=await fetchAll();SD=X.sd}catch(e){return fail(e.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'صار خطأ في تحميل البيانات: '+(e.msg||e.err||''))}
+  const fresh=!X.content.some(r=>r.id==='m:admin');let d=JSON.parse(JSON.stringify(DB));if(fresh)d=firstRun(d);d=merge(d,X);if(d.liveClean!==2)clean2(d);
   if(fresh){d.courses.forEach(pc=>pc.stats={stu:0,comp:0,rat:0})}
   try{d=repair(ext(d))}catch(e){console.error(e)}
   DB=d;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}
