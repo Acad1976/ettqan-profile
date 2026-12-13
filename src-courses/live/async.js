@@ -69,7 +69,7 @@
  let SNAP=null;
  /* ---------- read everything ---------- */
  const all=async(t,q)=>{let out=[],from=0;for(;;){const r=await sb.sel(t,q+'&limit=1000&offset='+from);if(!r.ok)throw r;out=out.concat(r.data);if(r.data.length<1000)return out;from+=1000}};
- const fetchAll=async()=>{const [content,students,enr,orders,certs,items,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),all('items','select=id,kind,sid,cid,at,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
+ const fetchAll=async()=>{const [content,students,enr,orders,certs,items,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),all('items','select=id,kind,sid,cid,at,data').then(x=>{window.ETQ_NOITEMS=false;return x},r=>{if(r&&(r.status===404||r.status===400)){window.ETQ_NOITEMS=true;return []}throw r}),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
   return {content,students,enr,orders,certs,items,ev,notes,sd}};
  const merge=(base,X)=>{const d=base,cm=Object.fromEntries(X.content.map(r=>[r.id,r.data]));
   if(cm['m:admin'])Object.assign(d,cm['m:admin']);
@@ -135,7 +135,7 @@
   if(!plan.length)return;
   const order=['content','students','enrollments','orders','certs','events','notes'];plan.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
   let bad=null;
-  for(const [t,up,del] of plan){for(let i=0;i<up.length;i+=200){const r=await sb.ups(t,up.slice(i,i+200));if(!r.ok){bad=r;break}up.slice(i,i+200).forEach(x=>SNAP[t][x.id]=S[t][x.id])}
+  for(const [t,up,del] of plan){if(t==='items'&&window.ETQ_NOITEMS){up.forEach(x=>SNAP[t][x.id]=S[t][x.id]);continue}for(let i=0;i<up.length;i+=200){const r=await sb.ups(t,up.slice(i,i+200));if(!r.ok){bad=r;break}up.slice(i,i+200).forEach(x=>SNAP[t][x.id]=S[t][x.id])}
    if(bad)break;for(let i=0;i<del.length;i+=100){const ids=del.slice(i,i+100);const r=await sb.del(t,'id=in.('+ids.map(x=>'"'+String(x).replace(/"/g,'\\"')+'"').map(sb.enc).join(',')+')');if(!r.ok){bad=r;break}ids.forEach(x=>delete SNAP[t][x])}if(bad)break}
   if(bad){failN++;const m=bad.status===0?T2('ما قدرنا نحفظ على الخادم، تأكد من الإنترنت. بنحاول مرة ثانية.','Could not save to the server. Check your connection. We will retry.'):bad.err==='23505'?T2('ما انحفظ التغيير: البريد الإلكتروني مستخدم لطالب ثاني.','Not saved: the email is already used by another student.'):bad.status===401||bad.status===403||bad.err==='42501'?T2('انتهت جلستك أو ما عندك صلاحية. سجّل دخولك مرة ثانية.','Your session ended or lacks permission. Sign in again.'):T2('ما انحفظ التغيير على الخادم: ','Not saved to the server: ')+(bad.msg||bad.err);
    say(m,'bad');if(bad.err==='23505'||bad.err==='22P02'){await pull(true)}else if(failN<6)setTimeout(queue,4000*failN)}else failN=0};
