@@ -612,3 +612,7 @@ html[data-theme=dark] .x-bp em{color:#9fdcb4}
 .xw-sb i{display:block;height:100%;background:linear-gradient(90deg,#d3ae74,#b58849);border-radius:inherit}
 @media(max-width:900px){.xw-feat{grid-template-columns:1fr}.xw-fc{min-height:0;aspect-ratio:16/9}.xw-hero .xw-hg{grid-template-columns:1fr}.xw-hc{order:-1}}
 @media (prefers-reduced-motion:reduce){.xw-card{transition:none}.xw-card:hover{transform:none}}
+.ln-video.has-v{background:#000}
+.ln-video.has-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ln-video.has-v .ln-wm{pointer-events:none;z-index:2}
+.x-exp{padding-block:clamp(40px,6vw,90px)}

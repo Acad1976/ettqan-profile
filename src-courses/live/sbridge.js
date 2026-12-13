@@ -29,10 +29,11 @@
   const uOf=m=>{const d=m.data||{},u={n:tx2(d.name,0)||m.email.split('@')[0],e:m.email,ph:dig(d.phone),sid:m.id};if(d.pic)u.pic=d.pic;return u};
   const pull=()=>{if(!ME){if(ST.u){ST.u=null;ST.own={};ST.inv=[]}return}
    ST.u=uOf(ME);ST.prev=ST.u;ST.plan=(ME.data&&ME.data.plan&&typeof ME.data.plan==='object')?JSON.parse(JSON.stringify(ME.data.plan)):{};
-   const own={};MY.enr.forEach(e=>{const pc=D&&D.courses.find(c=>c.id===e.cid);if(!pc)return;const k=keyOf(pc),ids=its(pc).map(i=>i.id),o=ST.own[k]||{},ed=e.data||{};
+   window.ETQ_CTRY=window.ETQ_CTRY||{};const CTRY=window.ETQ_CTRY;const own={};MY.enr.forEach(e=>{const pc=D&&D.courses.find(c=>c.id===e.cid);if(!pc)return;const k=keyOf(pc),ids=its(pc).map(i=>i.id),o=ST.own[k]||{},ed=e.data||{};
     const ce=MY.certs.find(x=>x.cid===pc.id),qz={};Object.entries(ed.quiz||{}).forEach(([id,q])=>{const i=ids.indexOf(id);if(i>=0&&q)qz[i]=q.best});
     own[k]={at:ed.at||Date.now(),done:ids.map((id,i)=>ed.done&&ed.done[id]?i:-1).filter(i=>i>=0),qz,li:o.li,last:Math.max(o.last||0,ed.last||0),
-     cert:ce?{no:ce.data.no||ce.id,at:ce.data.at,rev:ce.data.st==='revoked'}:(o.cert&&o.cert.wait?o.cert:null)}});
+     cert:ce?{no:ce.data.no||ce.id,at:ce.data.at,rev:ce.data.st==='revoked'}:(o.cert&&o.cert.wait?o.cert:null)};
+    if(!own[k].cert&&ids.length&&own[k].done.length>=ids.length&&!CTRY[k]){CTRY[k]=1;own[k].cert={no:'…',at:Date.now(),wait:1}}});
    ST.own=own;
    ST.inv=MY.orders.map(o=>o.data).filter(o=>o&&(o.st==='paid'||o.st==='refund')).sort((a,b)=>b.at-a.at).map(o=>{const pc=D&&D.courses.find(c=>c.id===o.cid);return {no:'ETQ-'+o.no,k:pc?keyOf(pc):'',amt:Math.round(((+o.amt||0)-(+o.disc||0))*RATE*100)/100,at:o.at,st:o.st}})};
   const keepST=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
@@ -95,7 +96,7 @@
    const evs=[],now=Date.now();
    for(const [k,o] of Object.entries(ST.own)){const pc=pcOf(k);if(!pc)continue;const e=MY.enr.find(x=>x.cid===pc.id);if(!e)continue;const ids=its(pc),ed=e.data||{},nd={...ed,done:{...(ed.done||{})},quiz:{...(ed.quiz||{})}};
     (o.done||[]).forEach(i=>{const it=ids[i];if(it&&!nd.done[it.id]){nd.done[it.id]=now;evs.push({sid:ME.id,data:{t:'lesson',sid:ME.id,cid:pc.id,at:now,amt:0}})}});
-    Object.entries(o.qz||{}).forEach(([i,sc])=>{const it=ids[+i];if(!it)return;const q=nd.quiz[it.id];if(!q||q.best!==sc){nd.quiz[it.id]={best:sc,tries:(q?q.tries:0)+1,passed:sc>=70};evs.push({sid:ME.id,data:{t:sc>=70?'quiz':'quizf',sid:ME.id,cid:pc.id,at:now,amt:0}})}});
+    Object.entries(o.qz||{}).forEach(([i,sc])=>{const it=ids[+i];if(!it)return;const q=nd.quiz[it.id];if(!q||q.best!==sc){nd.quiz[it.id]={best:sc,tries:(q?q.tries:0)+1,passed:sc>=70}}});
     if(o.last&&o.last>(ed.last||0)+60e3)nd.last=o.last;
     if(JSON.stringify(nd)!==JSON.stringify(ed)){const r=await sb.patch('enrollments','id=eq.'+sb.enc(e.id),{data:nd});if(r.ok)e.data=nd}}
    if(evs.length)await sb.ins('events',evs);
@@ -117,7 +118,7 @@
    await flush();const g=GEN,had=!!ST.u;
    const [okc,mine]=await Promise.all([loadContent(),loadMine(false)]);ONLINE=okc;
    if(g!==GEN){busy=false;return refresh(true)}
-   if(okc)apply();if(mine!=='net')pull();keepST();
+   if(okc)apply();if(mine!=='net')pull();keepST();if(Object.values(ST.own||{}).some(o=>o&&o.cert&&o.cert.wait))push();
    if(had&&!ST.u){try{renderSec();hdr();history.replaceState(null,'','#login');route();lmsg()}catch(e){}}else redraw();setTimeout(giftCard,250)}
    finally{busy=false}};
   const lmsg=()=>{if(!MSG)return;const m=$i('lg-in')&&$i('lg-in').querySelector('.lg-msg');if(m){m.hidden=false;m.classList.add('bad');m.textContent=MSG}MSG=''};
@@ -160,7 +161,13 @@
    coupon:async(k,code)=>{const pc=pcOf(k);if(!pc)return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};const r=await sb.rpc('coupon_check',{p_cid:pc.id,p_code:code});
     if(!r.ok)return {err:errOf(r)};const x=r.data||{};if(x.err)return {err:(CPE[x.err]||CPE.coupon_invalid)()};return {code:x.code,disc:Math.round((+x.disc||0)*RATE*100)/100}},
    quiz:(k,n)=>{const pc=pcOf(k);if(!pc)return null;const it=its(pc)[n];if(!it||it.type!=='quiz')return null;const q=D.qz&&D.qz[it.quiz];if(!q||!Array.isArray(q.qs)||!q.qs.length)return null;
-    return q.qs.filter(x=>x&&Array.isArray(x.o)&&x.o.length>1).map(x=>({q:tx2(x.t,1),qa:tx2(x.t,0),o:x.o.map(o=>tx2(o,1)),oa:x.o.map(o=>tx2(o,0)),a:+x.a||0}))},
+    const srv=!q.qs.some(x=>x&&x.a!=null);const qs=q.qs.map(x=>x&&Array.isArray(x.o)&&x.o.length>1?{q:tx2(x.t,1),qa:tx2(x.t,0),o:x.o.map(o=>tx2(o,1)),oa:x.o.map(o=>tx2(o,0)),a:srv?-1:+x.a||0}:null);
+    if(srv){if(qs.some(x=>!x))return null;qs.srv=true;qs.qid=it.quiz;qs.pass=Math.min(100,Math.max(1,+q.pass||70))}return srv?qs:qs.filter(Boolean)},
+   qsub:async(k,n,ans)=>{const pc=pcOf(k);if(!pc)return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};const it=its(pc)[n];if(!it||!it.quiz)return {err:errOf({status:500})};
+    await flush();const r=await sb.rpc('quiz_submit',{p_cid:pc.id,p_qid:it.quiz,p_ans:ans});
+    if(!r.ok){const m=r.msg;return {err:m==='no_access'?t('انتهت مدة وصولك لهذه الدورة.','Your access to this course has ended.'):m==='too_many'?t('محاولات كثيرة خلال ساعة. ارجع بعد شوي.','Too many attempts this hour. Come back a bit later.'):r.status===401?t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'):errOf(r)}}
+    const x=r.data||{};const e=MY.enr.find(z=>z.cid===pc.id);if(e){const ed=e.data||{};ed.quiz=ed.quiz||{};ed.quiz[it.id]={best:x.best,tries:((ed.quiz[it.id]||{}).tries||0)+1,passed:x.best>=x.pass};if(x.passed){ed.done=ed.done||{};ed.done[it.id]=ed.done[it.id]||Date.now()}e.data=ed}
+    return {sc:+x.sc||0,n:+x.n||0,pass:+x.pass||70,a:x.a||[],passed:!!x.passed}},
    cert:no=>{const c=CC[no];if(c!==undefined)return c||null;CC[no]={wait:1};sb.rpc('verify_cert',{p_no:no}).then(r=>{if(!r.ok){delete CC[no];CC[no]={fail:1}}else{const x=r.data;CC[no]=x?{k:(()=>{const pc=D&&D.courses.find(c=>c.id===x.cid);return pc?keyOf(pc):''})(),no:x.no,at:x.at,n:x.n,rev:!!x.rev,code:x.code}:false}
      try{const p=parse(location.hash);if(open==='verify'&&p&&p[0]==='verify'&&String(p[1]||'').toUpperCase()===no)R.verify(p[1])}catch(e){}if(CC[no]&&CC[no].fail)delete CC[no]});return {wait:1}},
    recover:async v=>{let e=v;if(!/@/.test(v)){const r=await sb.rpc('email_for_phone',{p_phone:v.replace(/\D/g,'').slice(-8)});if(!r.ok)return {err:errOf(r)};if(!r.data)return {err:t('ما لقينا حساباً بهذا الرقم. جرّب بريدك الإلكتروني.','No account with this phone. Try your email.')};e=r.data}

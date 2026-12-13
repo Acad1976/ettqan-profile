@@ -49,10 +49,11 @@
  const evId=e=>e._id||('x'+Math.round(+e.at||0)+'_'+(e.t||'')+'_'+(e.sid||'')+'_'+(e.cid||''));
  const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{},devices:{}};
   Object.entries(d.devices||{}).forEach(([sid,l])=>(Array.isArray(l)?l:[]).forEach(dv=>{if(!dv||!dv.did)return;const id=sid+'_'+dv.did;R.devices[id]={id,sid,did:dv.did,data:{name:dv.name||'',os:dv.os||'',br:dv.br||'',type:dv.type||'desktop',city:dv.city||''},first:Math.round(+dv.at||Date.now()),last:Math.round(+dv.last||Date.now())}}));
-  (d.courses||[]).forEach(pc=>R.content['c:'+pc.id]={id:'c:'+pc.id,pub:true,data:pc});
+  (d.courses||[]).forEach(pc=>{const med={};const pub={...pc,chapters:(pc.chapters||[]).map(ch=>({...ch,items:(ch.items||[]).map(it=>{const v=String(it.vimeo||'').trim();if(v)med[it.id]=v;const x={...it};delete x.vimeo;return x})}))};
+   R.content['c:'+pc.id]={id:'c:'+pc.id,pub:true,data:pub};R.content['cm:'+pc.id]={id:'cm:'+pc.id,pub:false,data:med}});
   R.content['m:quizzes']={id:'m:quizzes',pub:false,data:d.quizzes||[]};
   R.content['m:qt']={id:'m:qt',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,tx2(q.title,1)]))};
-  R.content['m:qz']={id:'m:qz',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,{title:q.title,pass:q.pass,qs:(q.qs||[]).map(x=>({t:x.t,o:x.o,a:x.a}))}]))};
+  R.content['m:qz']={id:'m:qz',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,{title:q.title,pass:q.pass,qs:(q.qs||[]).map(x=>({t:x.t,o:x.o}))}]))};
   R.content['m:instructors']={id:'m:instructors',pub:true,data:d.instructors||[]};
   const rest={};Object.keys(d).forEach(k=>{if(!SYNC.includes(k))rest[k]=d[k]});R.content['m:admin']={id:'m:admin',pub:false,data:rest};
   const PL={};Object.values(d.plans||{}).forEach(p=>{const pc=(d.courses||[]).find(c=>c.id===p.cid);if(!pc||!p.sid)return;(PL[p.sid]=PL[p.sid]||{})[pc.site||('p'+pc.id)]={start:p.start,exam:p.exam,days:[...(p.days||[])].sort(),mins:+p.mins||60}});
@@ -81,7 +82,7 @@
   return {content,students,enr,orders,certs,items,ev,notes,sd,devices}};
  const merge=(base,X)=>{const d=base,cm=Object.fromEntries(X.content.map(r=>[r.id,r.data]));
   if(cm['m:admin'])Object.assign(d,cm['m:admin']);
-  const cs=X.content.filter(r=>r.id.startsWith('c:')).map(r=>r.data);if(cs.length)d.courses=cs.sort((a,b)=>(d.courses.findIndex(c=>c.id===a.id)+1||999)-(d.courses.findIndex(c=>c.id===b.id)+1||999));
+  const cs=X.content.filter(r=>r.id.startsWith('c:')).map(r=>{const m=cm['cm:'+r.data.id];if(!m||typeof m!=='object')return r.data;return {...r.data,chapters:(r.data.chapters||[]).map(ch=>({...ch,items:(ch.items||[]).map(it=>m[it.id]?{...it,vimeo:m[it.id]}:it)}))}});if(cs.length)d.courses=cs.sort((a,b)=>(d.courses.findIndex(c=>c.id===a.id)+1||999)-(d.courses.findIndex(c=>c.id===b.id)+1||999));
   if(cm['m:quizzes'])d.quizzes=cm['m:quizzes'];if(cm['m:instructors'])d.instructors=cm['m:instructors'];
   d.students=X.students.map(r=>({...r.data,id:r.id,email:r.email,active:r.active}));
   d.enr=X.enr.map(r=>({done:{},quiz:{},...r.data,sid:r.sid,cid:r.cid}));
@@ -96,6 +97,7 @@
    const days=p.days.map(Number).filter(x=>x>=0&&x<7),mins=+p.mins||60;let items=[];try{items=genPlan(d,s.id,pc.id,fromIso(p.start||isoD(Date.now())),fromIso(p.exam),days,mins,false).items}catch(e){}
    d.plans[s.id+'|'+pc.id]={sid:s.id,cid:pc.id,start:p.start||isoD(Date.now()),exam:p.exam,days,mins,items,at:+p.at||Date.now(),bot:false,site:true}})});
   (d.gifts||[]).forEach(g=>{if(g.st!=='sent')return;const e=d.enr.find(e=>e.gift===g.id&&e.cid===g.cid);if(e){g.st='red';g.redSid=e.sid;g.redAt=e.at}});
+  {const SC=x=>String(x??'').replace(/[<>"'`&\\]/g,'').trim().slice(0,32);(d.courses||[]).forEach(c=>c.code=SC(c.code));(d.coupons||[]).forEach(c=>c.code=SC(c.code));(d.gifts||[]).forEach(g=>g.code=SC(g.code))}
   (d.coupons||[]).forEach(cp=>{cp.used=d.orders.filter(o=>o.st==='paid'&&String(o.coupon||'').toUpperCase()===String(cp.code).toUpperCase()).length});
   d.courses.forEach(pc=>{const n=d.enr.filter(e=>e.cid===pc.id).length;pc.stats=Object.assign({stu:0,comp:0,rat:0},pc.stats||{},{stu:n,comp:d.enr.filter(e=>e.cid===pc.id&&e.completed).length})});
   return d};

@@ -18,7 +18,7 @@ await adm.fill('#ag-e','boss@ettqan.test');await adm.fill('#ag-p','wrong-pass');
 ok('admin wrong password rejected',(await av(()=>document.getElementById('ag-er').textContent)).includes('غير صحيحة'));
 await adm.fill('#ag-p','Admin12345');await adm.click('#ag-b');await adm.waitForTimeout(3500);
 ok('admin signs in and loads',await av(()=>!document.getElementById('adm-gate')));
-let rows=await q("select id from content order by id");ok('first run pushed courses + settings',rows.length===15,rows.map(r=>r.id).join(','));
+let rows=await q("select id from content order by id");ok('first run pushed courses + settings',rows.length===22,rows.map(r=>r.id).join(','));
 ok('sample students removed in dashboard',await av(()=>DB.students.length)===0);
 ok('dashboard home renders with empty data',await av(()=>document.body.innerText.length>200));
 const pmp=(await q("select data from content where data->>'site'='pmp'"))[0];ok('PMP in DB with 58 lessons, 76.923 OMR',pmp&&pmp.data.chapters.flatMap(h=>h.items).length===58&&Math.abs(pmp.data.price-76.923)<.001);
@@ -45,7 +45,7 @@ ok('lesson events reached dashboard',await av(()=>DB.ev.filter(e=>e.t==='lesson'
 // reload keeps progress
 await site.reload();await site.waitForTimeout(2000);await go('#account/courses');ok('progress survives reload',await sv(()=>JSON.parse(localStorage.getItem('ettqan-student')).own.pmp.done.length===2));
 // cert
-await go('#learn/pmp/3');await site.click('#ln-all');await site.waitForTimeout(2500);
+await q("update enrollments e set data=jsonb_set(e.data,'{done}',(select coalesce(jsonb_object_agg(it->>'id',1),'{}') from content c,jsonb_array_elements(c.data->'chapters') ch,jsonb_array_elements(ch->'items') it where c.id='c:'||e.cid))||jsonb_build_object('quiz',(select coalesce(jsonb_object_agg(it->>'id',jsonb_build_object('passed',true,'best',100)),'{}') from content c,jsonb_array_elements(c.data->'chapters') ch,jsonb_array_elements(ch->'items') it where c.id='c:'||e.cid and it->>'type'='quiz')) where cid=(select data->>'id' from content where id like 'c:%' and data->>'site'='pmp')");await sv(()=>ETQ_REFRESH());await site.waitForTimeout(2500);await go('#cert/pmp');await site.waitForTimeout(3000);
 rows=await q("select id from certs");ok('certificate issued by server',rows.length===1&&rows[0].id==='ETQ-26-0401',JSON.stringify(rows));
 ok('certificate page shows server number',await sv(()=>document.getElementById('cert-page').textContent.includes('ETQ-26-0401')));
 // verify from another browser (anon)
