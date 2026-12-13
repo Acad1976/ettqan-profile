@@ -20,11 +20,18 @@ R=[('<body>','<body>'+g),('</title>','</title><meta name="robots" content="noind
  ('n.textContent=Math.max(1,Math.round(19+Math.sin(Date.now()/9e4)*5+Math.random()*3)+live);','n.textContent=window.ETQ_LIVENOW?ETQ_LIVENOW():live;'),
  ('x.lastElementChild.style.height=(30+Math.round(Math.random()*65))+"%"','x.lastElementChild.style.height=(window.ETQ_LIVENOW?Math.min(95,4+ETQ_LIVENOW()*12):30+Math.round(Math.random()*65))+"%"'),
  ('<b id="lnow">23</b>','<b id="lnow">${window.ETQ_LIVENOW?ETQ_LIVENOW():23}</b>'),
- ('${30+Math.round(Math.abs(Math.sin(i*.7))*60)}%','${window.ETQ_LIVENOW?4:30+Math.round(Math.abs(Math.sin(i*.7))*60)}%')]
+ ('${30+Math.round(Math.abs(Math.sin(i*.7))*60)}%','${window.ETQ_LIVENOW?4:30+Math.round(Math.abs(Math.sin(i*.7))*60)}%'),
+ ('T("يدفع شخص قيمة الدورة ويهديها لغيره: يصل للمُهدى إليه كود يفتح به الدورة","Someone pays for a course and gives it to another person, who gets a code that unlocks it")','T("تهدي إتقان دورة مجاناً لأي شخص: تنفتح له أول ما يسجّل أو يدخل بإيميله، وتطلع له بطاقة فيها رسالتك","Ettqan gives a course for free: it opens when the person signs up or signs in with their email, with a card showing your message")'),
+ ('[T("إهداءات مدفوعة","Gifts paid"),paid.length],[T("قيمتها","Their value"),money(sum(paid.map(g=>g.amt)))]','[T("الإهداءات","Gifts"),paid.length],[T("قيمة الدورات المهداة","Value of gifted courses"),money(sum(paid.map(g=>g.amt||course(g.cid)?.price||0)))]'),
+ ('${T("خيار الإهداء في صفحة الدورة","Gift option on course pages")}','${T("صلاحية الإهداء","Gift validity")}'),
+ ('${T(`الكود صالح ${gset.days} يوماً من تاريخ الإرسال، ويُكتب في خانة الكوبون عند الشراء`,`Codes are valid ${gset.days} days from sending and go in the coupon box at checkout`)}','${T(`يقدر الشخص يستلم الإهداء خلال ${gset.days} يوماً من تاريخه`,`The person can claim the gift within ${gset.days} days of its date`)}'),
+ ('<button class="tg ${gset.on?"on":""}" data-a="gfTog"></button>',''),
+ ('<div class="faint" style="font-size:12px">${money(g.amt)}</div>`},{h:["من","From"],v:g=>`<span>${esc(sname(g.from))}</span><div class="faint" style="font-size:12px">#${g.orderNo||"—"}</div>`}','<div class="faint" style="font-size:12px">${g.amt?money(g.amt):T("مجاناً","Free")}</div>`},{h:["من","From"],v:g=>`<span>${g.from?esc(sname(g.from)):T("إتقان","Ettqan")}</span>${g.orderNo?`<div class="faint" style="font-size:12px">#${g.orderNo}</div>`:""}`}')]
 for a,b in R:
     assert s.count(a)>=1,a;s=s.replace(a,b,1)
 for a,b in [('f[j]/f[j-1]','(f[j-1]?f[j]/f[j-1]:1)'),('f[4]/f[0]','(f[0]?f[4]/f[0]:0)'),('f[i]/f[i-1]','(f[i-1]?f[i]/f[i-1]:0)'),('f[i]/f[0]','(f[0]?f[i]/f[0]:0)'),('rv*(g[c]||0)/ts/5','rv*(g[c]||0)/(ts||1)/5'),('rv*ot/ts/5','rv*ot/(ts||1)/5')]:
     assert a in s,a;s=s.replace(a,b)
+s=s.replace('sname(g.from)','(g.from?sname(g.from):T("إتقان","Ettqan"))')
 k=s.rindex('</body>');s=s[:k]+tail+s[k:]
 open(out+'/admin/index.html','w',encoding='utf8').write(s)
 print('built',out)

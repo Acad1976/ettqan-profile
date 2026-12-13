@@ -89,6 +89,19 @@
   if(d.mail&&Array.isArray(d.mail.log))d.mail.log=[];if(d.bot&&Array.isArray(d.bot.logs))d.bot.logs=[];if(d.fun)Object.keys(d.fun).forEach(k=>d.fun[k]=0);
   (d.sims||[]).forEach(x=>{if(x.stats)x.stats={}});d.qstat={};d.liveClean=2;return d};
  geoCounts=function(){const base={},city={},CM={'مسقط':'muscat','صحار':'sohar','صلالة':'salalah','نزوى':'nizwa'};(DB.students||[]).forEach(s=>{const c=s.country||'OM';base[c]=(base[c]||0)+1;const ct=CM[s.city]||s.city;if(ct)city[ct]=(city[ct]||0)+1});if(!Object.keys(base).length)base.OM=0;return {base,city}};
+ /* ---------- gifts: always free, given by Ettqan staff ---------- */
+ ACT.gfAdd=()=>modal(T("إهداء جديد","New gift"),[{k:"cid",l:T("الدورة","Course"),t:"select",o:crsOpts().filter(([id])=>cc(id).status==="pub")},[{k:"tna",l:T("اسم المُهدى إليه","Recipient's name")},{k:"tem",l:T("بريده","Their email"),t:"email",dir:"ltr"}],{k:"msg",l:T("رسالة الإهداء (اختياري)","Gift message (optional)"),t:"textarea",rows:3,req:false},{k:"send",l:T("تاريخ الإهداء","Gift date"),t:"date",v:isoD(Date.now())}],T("إنشاء الإهداء","Create gift"),v=>{
+  const em=String(v.tem||'').trim(),nm=String(v.tna||'').trim(),c=course(v.cid);
+  if(!nm){toast(T("اكتب اسم المُهدى إليه","Enter the recipient's name"),"bad");return false}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast(T("البريد الإلكتروني غير صحيح","The email address is not valid"),"bad");return false}
+  const st=DB.students.find(s=>String(s.email).toLowerCase()===em.toLowerCase());
+  if(st&&DB.enr.some(e=>e.sid===st.id&&e.cid===v.cid)){toast(T("هذا الشخص مشترك في الدورة من قبل","This person is already enrolled in the course"),"bad");return false}
+  if((DB.gifts||[]).some(g=>g.cid===v.cid&&String(g.to.email).toLowerCase()===em.toLowerCase()&&(g.st==="sent"||g.st==="red")&&gSt(g)!=="exp")){toast(T("فيه إهداء لنفس الدورة ونفس البريد من قبل","There is already a gift of this course to this email"),"bad");return false}
+  const g={id:uid("g"),code:gCode(),cid:v.cid,from:"",to:{name:[nm,nm],email:em},msg:[v.msg||"",v.msg||""],at:Date.now(),send:v.send||isoD(Date.now()),st:"sent",amt:0,orderNo:null};
+  DB.gifts=DB.gifts||[];DB.gifts.unshift(g);save();
+  toast(gSt(g)==="sched"?T(`أُنشئ الإهداء، ويظهر لـ ${nm} من ${dfmt(fromIso(g.send))}`,`Gift created. ${nm} gets it from ${dfmt(fromIso(g.send))}`):T(`أُنشئ الإهداء. تنفتح الدورة لـ ${nm} أول ما يدخل بإيميله`,`Gift created. The course opens for ${nm} when they sign in with this email`));render()},{intro:T("الإهداء مجاني من إتقان. أول ما يسجّل الشخص أو يدخل الموقع بنفس البريد، تنفتح له الدورة وتطلع له بطاقة فيها رسالتك.","Gifts are free from Ettqan. When the person signs up or signs in with this email, the course opens and they see a card with your message.")});
+ {const _c=ACT.gfCancel;ACT.gfCancel=id=>{const g=gift(id);if(g&&g.amt)return _c(id);
+  confirmM(T("إلغاء الإهداء","Cancel gift"),g.st==="red"?T("الدورة مفتوحة له من قبل وتبقى مفتوحة. الإلغاء بس يشيل الإهداء من القائمة النشطة.","The course is already open for them and stays open. Cancelling only marks the gift as cancelled."):T(`ما راح تنفتح الدورة لـ ${tx(g.to.name)} لو دخل بإيميله.`,`The course will not open for ${tx(g.to.name)} when they sign in.`),T("إلغاء الإهداء","Cancel gift"),()=>{g.st="cancel";save();toast(T("أُلغي الإهداء","Gift cancelled"));render()})}}
  /* ---------- write changes ---------- */
  let timer=null,flight=null,dirty=false,failN=0;
  const push=async()=>{if(!SNAP)return;const R=rowsOf(DB),S=ser(R),plan=[];
