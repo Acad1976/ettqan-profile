@@ -435,3 +435,31 @@ html[data-theme=dark] .qz-map button.ans{background:var(--gold);border-color:var
 .vf-res .ck-spin{flex:none;margin-top:2px;border-color:rgba(181,136,73,.25);border-top-color:#b58849}
 .lg-tabs[hidden],#lg-fp[hidden]{display:none!important}
 .ck-cpm.ok{color:#1f7a4d}[data-theme=dark] .ck-cpm.ok{color:#7fd1a5}
+/* gift welcome card */
+.gft{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(17,22,36,.62);opacity:0;transition:opacity .25s}
+.gft.on{opacity:1}
+.gft-card{width:min(440px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--white);color:var(--ink,var(--head));border-radius:14px;box-shadow:0 30px 70px -20px rgba(0,0,0,.45);transform:translateY(14px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.gft.on .gft-card{transform:none}
+.gft-top{background:#202940;color:#fff;padding:30px 26px 24px;text-align:center;border-radius:14px 14px 0 0}
+.gft-ic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(211,174,116,.14);margin-bottom:12px}
+.gft-ic svg{width:36px;height:36px;fill:none;stroke:#d3ae74;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.gft.on .gft-ic svg{animation:gftp .7s .2s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gftp{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.gft-hi{margin:0 0 4px;color:#d3ae74;font-size:.95rem}
+.gft-top h2{margin:0;font:700 1.35rem/1.45 "Thmanyah Sans","Jeko",sans-serif;color:#fff}
+.gft-c{display:flex;gap:14px;align-items:center;margin:20px 22px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.gft-c img{width:76px;height:54px;object-fit:cover;border-radius:6px;flex:none;background:#202940}
+.gft-c b{display:block;color:var(--head);line-height:1.45}
+.gft-c span{display:block;margin-top:2px;color:var(--mute);font-size:.85rem}
+.gft-msg{margin:16px 22px 0;padding:14px 16px;border-inline-start:3px solid #b58849;background:var(--soft);border-radius:4px 10px 10px 4px}
+.gft-msg p{margin:0;color:var(--head);line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
+.gft-msg cite{display:block;margin-top:8px;color:var(--mute);font-style:normal;font-size:.88rem}
+.gft-msg cite::before{content:"— "}
+.gft-note{margin:16px 22px 0;color:var(--mute);font-size:.92rem;line-height:1.7}
+.gft-act{display:flex;flex-direction:column;gap:8px;padding:18px 22px 22px}
+.gft-act .btn{width:100%}
+.gft-later{min-height:44px;border:0;background:none;color:var(--mute);font:600 .92rem "Thmanyah Sans",sans-serif;cursor:pointer;border-radius:8px}
+.gft-later:hover{color:var(--head)}
+.gft a:focus-visible,.gft button:focus-visible{outline:2px solid #b58849;outline-offset:2px}
+html[data-theme=dark] .gft-top{background:#161d30}
+@media (prefers-reduced-motion:reduce){.gft,.gft-card{transition:none}.gft.on .gft-ic svg{animation:none}}

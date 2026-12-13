@@ -46,8 +46,32 @@
    const x=m.data;if(!x){sb.signOut();ME=null;return 'out'}
    if(!x.id){sb.signOut();ME=null;return x.admin?'admin':'out'}
    if(x.active===false){sb.signOut();ME=null;MSG=t('حسابك موقوف حالياً. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.');return 'suspended'}
+   await loadGifts();
    const q='select=*&sid=eq.'+sb.enc(x.id);const [e,o,c]=await Promise.all([sb.sel('enrollments',q),sb.sel('orders',q),sb.sel('certs',q)]);
    if(!e.ok||!o.ok||!c.ok)return 'net';ME=x;MY={enr:e.data,orders:o.data,certs:c.data};return 'ok'};
+  /* gifts: the recipient sees a welcome card the first time they sign in with the gift email */
+  let GIFTS=[],GOPEN=false;const GSEEN=new Set();
+  const loadGifts=async()=>{try{const r=await sb.rpc('gift_inbox',{});if(r.ok&&Array.isArray(r.data))GIFTS=r.data.filter(g=>g&&g.id&&!GSEEN.has(g.id))}catch(e){}};
+  const GIC='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="19" width="34" height="23" rx="3"/><rect x="4" y="12" width="40" height="8" rx="2"/><path d="M24 12v30"/><path d="M24 12c-2.5-5-9-8-11.5-4.5S16.5 12 24 12zM24 12c2.5-5 9-8 11.5-4.5S31.5 12 24 12z"/></svg>';
+  const giftCard=()=>{if(GOPEN||REC||!ST.u||!ME||!GIFTS.length||$i('gft'))return;
+   const g=GIFTS[0],pc=D&&D.courses.find(c=>c.id===g.cid),k=pc?keyOf(pc):'',c=k&&BY[k];if(!c||!ST.own[k]){GIFTS.shift();return giftCard()}
+   const i=EN()?1:0,fr=g.from||t('إتقان','Ettqan'),nm=String(g.to||ST.u.n||'').trim(),prev=document.activeElement;GOPEN=true;
+   const w=document.createElement('div');w.id='gft';w.className='gft';
+   w.innerHTML=`<div class="gft-card" role="dialog" aria-modal="true" aria-labelledby="gft-h" aria-describedby="gft-d">
+    <div class="gft-top"><span class="gft-ic">${GIC}</span>${nm?`<p class="gft-hi">${esc(t('أهلاً ','Hi ')+nm)}</p>`:''}<h2 id="gft-h">${g.from?esc(t(fr+' أهداك دورة',fr+' gifted you a course')):esc(t('إتقان أهدتك دورة','Ettqan gifted you a course'))}</h2></div>
+    <div class="gft-c"><img src="${esc(cover(c))}" alt="" loading="lazy"><div><b>${esc(c.t[i])}</b>${c.code?`<span>${esc(c.code)}</span>`:''}</div></div>
+    ${g.msg?`<blockquote class="gft-msg"><p dir="auto">${esc(g.msg)}</p><cite>${esc(fr)}</cite></blockquote>`:''}
+    <p class="gft-note" id="gft-d">${t('الدورة مفتوحة لك الحين في حسابك، وما عليك تدفع شيء.','The course is now open in your account, with nothing to pay.')}</p>
+    <div class="gft-act"><a class="btn g" href="#learn/${esc(k)}" data-g="go">${t('ابدأ الدورة','Start the course')}</a><button type="button" class="gft-later" data-g="x">${t('لاحقاً','Later')}</button></div></div>`;
+   document.body.appendChild(w);const ov=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+   const close=()=>{GSEEN.add(g.id);GIFTS=GIFTS.filter(x=>x.id!==g.id);
+    if(ME&&ME.data){const sn=Array.isArray(ME.data.giftSeen)?ME.data.giftSeen:[];if(!sn.includes(g.id))ME.data.giftSeen=sn.concat(g.id)}
+    sb.rpc('gift_seen',{p_id:g.id});w.remove();removeEventListener('keydown',key,true);document.documentElement.style.overflow=ov;GOPEN=false;
+    if(GIFTS.length)setTimeout(giftCard,400);else if(prev&&prev.focus&&document.contains(prev))try{prev.focus()}catch(e){}};
+   const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.key==='Tab'){const f=[...w.querySelectorAll('a,button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
+   addEventListener('keydown',key,true);
+   w.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)close();else if(e.target===w)close()});
+   requestAnimationFrame(()=>{w.classList.add('on');const b=w.querySelector('[data-g="go"]');if(b)b.focus()})};
   /* site -> dashboard: profile, plan, progress, quiz results, certificates */
   let GEN=0,chain=Promise.resolve(),tmr=null;
   const flush=()=>chain=chain.then(async()=>{
@@ -80,7 +104,7 @@
    const [okc,mine]=await Promise.all([loadContent(),loadMine(false)]);ONLINE=okc;
    if(g!==GEN){busy=false;return refresh(true)}
    if(okc)apply();if(mine!=='net')pull();keepST();
-   if(had&&!ST.u){try{renderSec();hdr();history.replaceState(null,'','#login');route();lmsg()}catch(e){}}else redraw()}
+   if(had&&!ST.u){try{renderSec();hdr();history.replaceState(null,'','#login');route();lmsg()}catch(e){}}else redraw();setTimeout(giftCard,250)}
    finally{busy=false}};
   const lmsg=()=>{if(!MSG)return;const m=$i('lg-in')&&$i('lg-in').querySelector('.lg-msg');if(m){m.hidden=false;m.classList.add('bad');m.textContent=MSG}MSG=''};
   /* sign-in, sign-up, purchase */
@@ -88,7 +112,7 @@
    if(s==='admin')return {err:t('هذا حساب لوحة التحكم، ادخل من رابط اللوحة الخاص.','This is a dashboard account. Sign in from the dashboard link.'),f:'e'};
    if(s==='suspended'){const m=MSG;MSG='';return {err:m,f:'e'}}
    if(s!=='ok'){sb.signOut();ME=null;return {err:t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'),f:'p'}}
-   await loadContent();apply();ST={own:{},inv:[]};pull();keepST();last=sig();return {u:ST.u,st:true}};
+   await loadContent();apply();ST={own:{},inv:[]};pull();keepST();last=sig();setTimeout(giftCard,600);return {u:ST.u,st:true}};
   const API={on:true,remote:true,push,
    signup:async(n,e,ph,pw)=>{const c=await sb.rpc('signup_check',{p_email:e,p_phone:ph});if(!c.ok)return {err:errOf(c),f:'e'};
     if(c.data==='email')return {err:t('هذا البريد مسجّل من قبل. سجّل دخولك بدلاً من ذلك.','This email is already registered. Sign in instead.'),f:'e'};

@@ -61,6 +61,7 @@
   d.certs=X.certs.map(r=>({...r.data,no:r.id}));
   d.ev=X.ev.map(r=>({...r.data,at:+r.data.at||r.at,_id:r.id})).sort((a,b)=>a.at-b.at);
   d.notes=X.notes.map(r=>({...r.data,id:r.id})).sort((a,b)=>b.at-a.at);
+  (d.gifts||[]).forEach(g=>{if(g.st!=='sent')return;const e=d.enr.find(e=>e.gift===g.id&&e.cid===g.cid);if(e){g.st='red';g.redSid=e.sid;g.redAt=e.at}});
   (d.coupons||[]).forEach(cp=>{cp.used=d.orders.filter(o=>o.st==='paid'&&String(o.coupon||'').toUpperCase()===String(cp.code).toUpperCase()).length});
   d.courses.forEach(pc=>{const n=d.enr.filter(e=>e.cid===pc.id).length;pc.stats=Object.assign({stu:0,comp:0,rat:0},pc.stats||{},{stu:n,comp:d.enr.filter(e=>e.cid===pc.id&&e.completed).length})});
   return d};
