@@ -11,7 +11,7 @@ s=open('/mnt/project-files/ettqan/platform/ettqan-platform-v12.html',encoding='u
 g=open('/tmp/crs/gate-sb.html',encoding='utf8').read()
 conf=open(cfg).read().strip()
 site='<script>(()=>{const t=(a,e)=>a;\n'+open('/tmp/crs/data.js').read()+'\nwindow.ETQ_SITE_C=C})()</script>'
-tail='<script>window.ETQ_SB='+conf+';\n'+open('/tmp/crs/sbc.js').read()+'</script>\n'+site+'\n<script>\n'+open('/tmp/crs/async.js').read()+'\n</script>\n'
+tail='<script>window.ETQ_SB='+conf+';\n'+open('/tmp/crs/sbc.js').read()+'</script>\n'+site+'\n<script>\n'+open('/tmp/crs/async.js').read()+'\n</script>\n<script>\n'+open('/tmp/crs/aext.js').read()+'\n</script>\n'
 R=[('<body>','<body>'+g),('</title>','</title><meta name="robots" content="noindex,nofollow">'),
  ('const EVT={','const EVT={login:["user","var(--info)",s=>[`<b>${s}</b> سجّل دخوله`,`<b>${s}</b> signed in`]],'),
  ('const EVL={','const EVL={login:["سجّل دخوله","Signed in"],'),
@@ -19,6 +19,14 @@ R=[('<body>','<body>'+g),('</title>','</title><meta name="robots" content="noind
  ('v=Array.from({length:12},(_,j)=>c.stats.stu/12*(.6+j*.07)*(.85+R()*.3))','v=window.ETQ_TREND?ETQ_TREND(c):Array.from({length:12},(_,j)=>c.stats.stu/12*(.6+j*.07)*(.85+R()*.3))'),
  ('n.textContent=Math.max(1,Math.round(19+Math.sin(Date.now()/9e4)*5+Math.random()*3)+live);','n.textContent=window.ETQ_LIVENOW?ETQ_LIVENOW():live;'),
  ('x.lastElementChild.style.height=(30+Math.round(Math.random()*65))+"%"','x.lastElementChild.style.height=(window.ETQ_LIVENOW?Math.min(95,4+ETQ_LIVENOW()*12):30+Math.round(Math.random()*65))+"%"'),
+ ('T("الدفعات والجلسات المباشرة","Cohorts and live sessions")','T("الجلسات المباشرة","Live sessions")'),
+ ('${t("طالباً يشاهدون دروساً في هذه اللحظة","students are watching lessons now")}','${t("طالب فاتح الموقع الآن (يتحدّث كل 10 ثوانٍ)","students have the site open now (updates every 10 seconds)")}'),
+ ('<th class="num">${T("سعر الصرف مقابل 1 ر.ع.","Rate per 1 OMR")}</th>','<th class="num">${T("سعر الصرف مقابل 1 ر.ع. (تلقائي)","Rate per 1 OMR (automatic)")}</th>'),
+ ('`<input class="inp" name="rt_${s.cmap[k]}_${k}" type="number" step="0.01" value="${s.rates[s.cmap[k]]}" style="width:100px;height:32px;text-align:end" dir="ltr">`','`<b class="jk" dir="ltr">${(+s.rates[s.cmap[k]]||0).toFixed(3)}</b>`'),
+ ('<p class="note">${T("تُقرَّب الأسعار تلقائياً لأرقام مرتبة','<p class="note">${T(`أسعار الصرف تتحدث تلقائياً من السوق كل ساعة${s.fxSrc?` (آخر تحديث للسوق: ${dfmt(s.fxSrc)} ${tfmt(s.fxSrc)})`:""}. `,`Rates update automatically from the market every hour${s.fxSrc?` (last market update: ${dfmt(s.fxSrc)} ${tfmt(s.fxSrc)})`:""}. `)} <button type="button" class="lnk" data-a="fxNow">${T("حدّث الآن","Update now")}</button></p><p class="note">${T("تُقرَّب الأسعار تلقائياً لأرقام مرتبة'),
+ ('["finance",["التقارير المالية ومستحقات المدربين","Finance reports and instructor payouts"]]','["finance",["التقارير المالية","Finance reports"]]'),
+ ('الخصومات والمستردات وضريبة القيمة المضافة ${f.vat}% ورسوم البوابة ومستحقات المدربين','الخصومات وضريبة القيمة المضافة ${f.vat}% ورسوم البوابة'),
+ ('[T("مستحقات المدربين","Instructor payouts"),money(cur.ins)]','[T("رسوم بوابة الدفع","Gateway fees"),money(cur.fee)]'),
  ('<b id="lnow">23</b>','<b id="lnow">${window.ETQ_LIVENOW?ETQ_LIVENOW():23}</b>'),
  ('${30+Math.round(Math.abs(Math.sin(i*.7))*60)}%','${window.ETQ_LIVENOW?4:30+Math.round(Math.abs(Math.sin(i*.7))*60)}%'),
  ('T("يدفع شخص قيمة الدورة ويهديها لغيره: يصل للمُهدى إليه كود يفتح به الدورة","Someone pays for a course and gives it to another person, who gets a code that unlocks it")','T("تهدي إتقان دورة مجاناً لأي شخص: تنفتح له أول ما يسجّل أو يدخل بإيميله، وتطلع له بطاقة فيها رسالتك","Ettqan gives a course for free: it opens when the person signs up or signs in with their email, with a card showing your message")'),

@@ -1,7 +1,9 @@
 /* ---------- live sync: dashboard <-> Supabase (trial launch) ---------- */
-(()=>{const CF=window.ETQ_SB,sb=SBC(CF.url,CF.key,'etq-sba'),g=document.getElementById('adm-gate'),$=id=>document.getElementById(id);
+(()=>{const CF=window.ETQ_SB,sb=window.ETQ_SBA=SBC(CF.url,CF.key,'etq-sba'),g=document.getElementById('adm-gate'),$=id=>document.getElementById(id);
  const RATE=2.6,AL={pmp:'pmp',capm:'capm',p6:'p6',rmp:'rmp',pba:'pba','ai-pm':'ai',jira:'jira'};
- const SYNC=['courses','quizzes','instructors','students','enr','orders','certs','ev','notes'];
+ const SYNC=['courses','quizzes','instructors','students','enr','orders','certs','ev','notes','tickets','reviews','comments','sresp','carts','leads','wregs','inbox','plans'];
+ const IK={tickets:'ticket',reviews:'review',comments:'comment',sresp:'sresp',carts:'cart',leads:'lead',wregs:'wreg'};
+ const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const CLEAN={arr:['enr','orders','certs','comments','reviews','gifts','carts','repLog','sresp','tickets','devLog','renewals','simRes','leads','payouts','ev','notes','trash','audit','students'],obj:['plans','devices','devExtra','qstat','inbox']};
  const tx2=(a,i)=>Array.isArray(a)?(a[i]||a[0]||''):String(a||'');
  const its=pc=>(pc.chapters||[]).filter(ch=>!ch.hidden).flatMap(ch=>(ch.items||[]).filter(i=>!i.hidden));
@@ -23,17 +25,35 @@
  prevSeries=function(r){const N=HIST.length;if(r!=='m12'){const n=r==='d7'?7:30;return HIST.slice(N-2*n,N-n)}const out=[],end=new Date(HIST[N-1].d);
   for(let m=23;m>=12;m--){const a=new Date(end.getFullYear(),end.getMonth()-m,1).getTime(),b=new Date(end.getFullYear(),end.getMonth()-m+1,1).getTime();out.push(agg(HIST.filter(x=>x.d>=a&&x.d<b),a))}return out};
  window.ETQ_TREND=c=>{const now=new Date(),out=[];for(let m=11;m>=0;m--){const a=new Date(now.getFullYear(),now.getMonth()-m,1).getTime(),b=new Date(now.getFullYear(),now.getMonth()-m+1,1).getTime();out.push((DB.enr||[]).filter(e=>e.cid===c.id&&e.at>=a&&e.at<b).length)}return out};
- window.ETQ_LIVENOW=()=>(DB.enr||[]).filter(e=>Date.now()-(+e.last||0)<30*6e4).length;
+ let ONLINE=[];window.ETQ_LIVENOW=()=>ONLINE.length;window.ETQ_ONLINE=()=>ONLINE.slice();
+ const presence=async()=>{if(document.hidden)return;const r=await sb.sel('students','select=id,seen&seen=gt.'+(Date.now()-75000));if(!r.ok)return;const n=r.data.map(x=>x.id).sort();if(n.join()===ONLINE.join())return;ONLINE=n;
+  try{const el=document.getElementById('lnow');if(el)el.textContent=ONLINE.length}catch(e){}};
+ notifyStu=function(sid,text){if(!sid)return;DB.inbox=DB.inbox||{};(DB.inbox[sid]=DB.inbox[sid]||[]).unshift({id:rid('ib'),text,at:Date.now(),read:false})};
+ /* ---------- what the public site may read ---------- */
+ const pubOf=d=>{const st=d.settings||{},sn=id=>{const s=(d.students||[]).find(x=>x.id===id);return s?tx2(s.name,0).split(/\s+/)[0]:''};
+  return {rate:+(st.rates&&st.rates.USD)||RATE,rates:st.rates||{},fxAt:st.fxAt||0,
+   pages:(d.pages||[]).filter(p=>!p.sys&&p.visible&&p.slug).map(p=>({slug:p.slug,title:p.title,body:p.body,menu:!!p.menu})),
+   bundles:(d.bundles||[]).filter(b=>b.on&&Array.isArray(b.cids)&&b.cids.length>1).map(b=>({id:b.id,title:b.title,cids:b.cids,price:+b.price||0})),
+   webinars:(d.webinars||[]).filter(w=>w.on).map(w=>({id:w.id,title:w.title,desc:w.desc,at:+w.at,dur:+w.dur||60,price:+w.price||0,seats:+w.seats||0,taken:(d.wregs||[]).filter(r=>r.wid===w.id).length,mode:w.mode||'online'})),
+   surveys:(d.surveys||[]).filter(v=>v.on).map(v=>({id:v.id,name:v.name,cids:v.cids,trig:v.trig,qs:v.qs})),
+   reviews:(d.reviews||[]).filter(r=>r.st==='ok').map(r=>({cid:r.cid,n:sn(r.sid),stars:+r.stars||5,text:r.text,at:r.at})),
+   cert:(()=>{const c=certPub(d),ids=Object.keys(c.tpls);return ids.length?{on:true,v:ids.map(id=>id+':'+c.tpls[id].img.length+':'+cj(c.tpls[id].y)+c.tpls[id].color).join('|')}:{on:false}})()}};
+ const certPub=d=>{const used=new Set((d.courses||[]).map(c=>c.tpl)),tpls={};(d.tpls||[]).forEach(t=>{if(used.has(t.id)&&typeof t.img==='string'&&t.img.startsWith('data:'))tpls[t.id]={img:t.img,color:t.color||'#202940',y:t.y||{name:47,course:61,date:76}}});return {tpls}};
  /* ---------- rows <-> platform objects ---------- */
  const evId=e=>e._id||('x'+Math.round(+e.at||0)+'_'+(e.t||'')+'_'+(e.sid||'')+'_'+(e.cid||''));
- const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{}};
+ const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{}};
   (d.courses||[]).forEach(pc=>R.content['c:'+pc.id]={id:'c:'+pc.id,pub:true,data:pc});
   R.content['m:quizzes']={id:'m:quizzes',pub:false,data:d.quizzes||[]};
   R.content['m:qt']={id:'m:qt',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,tx2(q.title,1)]))};
   R.content['m:qz']={id:'m:qz',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,{title:q.title,pass:q.pass,qs:(q.qs||[]).map(x=>({t:x.t,o:x.o,a:x.a}))}]))};
   R.content['m:instructors']={id:'m:instructors',pub:true,data:d.instructors||[]};
   const rest={};Object.keys(d).forEach(k=>{if(!SYNC.includes(k))rest[k]=d[k]});R.content['m:admin']={id:'m:admin',pub:false,data:rest};
-  (d.students||[]).forEach(s=>{const x={...s};delete x.pw;R.students[s.id]={id:s.id,email:String(s.email||'').trim()||(s.id+'@no-email.local'),active:s.active!==false,data:x}});
+  const PL={};Object.values(d.plans||{}).forEach(p=>{const pc=(d.courses||[]).find(c=>c.id===p.cid);if(!pc||!p.sid)return;(PL[p.sid]=PL[p.sid]||{})[pc.site||('p'+pc.id)]={start:p.start,exam:p.exam,days:[...(p.days||[])].sort(),mins:+p.mins||60}});
+  Object.entries(IK).forEach(([k,kind])=>(d[k]||[]).forEach(x=>{if(!x||typeof x!=='object')return;if(!x.id)x.id=rid(kind.slice(0,2));R.items[x.id]={id:x.id,kind,sid:x.sid||null,cid:x.cid||null,at:Math.round(+x.at||Date.now()),data:x}}));
+  Object.entries(d.inbox||{}).forEach(([sid,l])=>(l||[]).forEach(m=>{if(!m.id)m.id=rid('ib');R.items[m.id]={id:m.id,kind:'inbox',sid,cid:null,at:Math.round(+m.at||Date.now()),data:{...m,sid}}}));
+  R.content['m:pub']={id:'m:pub',pub:true,data:pubOf(d)};
+  R.content['m:cert']={id:'m:cert',pub:true,data:certPub(d)};
+  (d.students||[]).forEach(s=>{const x={...s};delete x.pw;delete x._seen;if(d.plans)x.plan=PL[s.id]||{};R.students[s.id]={id:s.id,email:String(s.email||'').trim()||(s.id+'@no-email.local'),active:s.active!==false,data:x}});
   (d.enr||[]).forEach(e=>{const id=e.sid+'|'+e.cid;R.enrollments[id]={id,sid:e.sid,cid:e.cid,data:e}});
   (d.orders||[]).forEach(o=>R.orders[String(o.no)]={id:String(o.no),sid:o.sid||null,data:o});
   (d.certs||[]).forEach(c=>R.certs[c.no]={id:c.no,sid:c.sid||null,cid:c.cid||null,data:c});
@@ -42,15 +62,15 @@
   return R};
  const cj=v=>v===undefined?'null':v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(x=>x===undefined?'null':cj(x)).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined&&typeof v[k]!=='function').sort().map(k=>JSON.stringify(k)+':'+cj(v[k])).join(',')+'}';
  const ser=R=>{const o={};Object.keys(R).forEach(t=>{o[t]={};Object.entries(R[t]).forEach(([id,r])=>o[t][id]=cj(r))});return o};
- const remoteRows=X=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{}};
+ const remoteRows=X=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{}};(X.items||[]).forEach(r=>R.items[r.id]={id:r.id,kind:r.kind,sid:r.sid,cid:r.cid,at:+r.at,data:r.data});
   X.content.forEach(r=>R.content[r.id]={id:r.id,pub:r.pub,data:r.data});X.students.forEach(r=>R.students[r.id]={id:r.id,email:r.email,active:r.active,data:r.data});
   X.enr.forEach(r=>R.enrollments[r.id]={id:r.id,sid:r.sid,cid:r.cid,data:r.data});X.orders.forEach(r=>R.orders[r.id]={id:r.id,sid:r.sid,data:r.data});
   X.certs.forEach(r=>R.certs[r.id]={id:r.id,sid:r.sid,cid:r.cid,data:r.data});X.ev.forEach(r=>R.events[r.id]={id:r.id,sid:r.sid,at:+r.at,data:r.data});X.notes.forEach(r=>R.notes[r.id]={id:r.id,at:+r.at,data:r.data});return R};
  let SNAP=null;
  /* ---------- read everything ---------- */
  const all=async(t,q)=>{let out=[],from=0;for(;;){const r=await sb.sel(t,q+'&limit=1000&offset='+from);if(!r.ok)throw r;out=out.concat(r.data);if(r.data.length<1000)return out;from+=1000}};
- const fetchAll=async()=>{const [content,students,enr,orders,certs,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
-  return {content,students,enr,orders,certs,ev,notes,sd}};
+ const fetchAll=async()=>{const [content,students,enr,orders,certs,items,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),all('items','select=id,kind,sid,cid,at,data'),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
+  return {content,students,enr,orders,certs,items,ev,notes,sd}};
  const merge=(base,X)=>{const d=base,cm=Object.fromEntries(X.content.map(r=>[r.id,r.data]));
   if(cm['m:admin'])Object.assign(d,cm['m:admin']);
   const cs=X.content.filter(r=>r.id.startsWith('c:')).map(r=>r.data);if(cs.length)d.courses=cs.sort((a,b)=>(d.courses.findIndex(c=>c.id===a.id)+1||999)-(d.courses.findIndex(c=>c.id===b.id)+1||999));
@@ -61,6 +81,11 @@
   d.certs=X.certs.map(r=>({...r.data,no:r.id}));
   d.ev=X.ev.map(r=>({...r.data,at:+r.data.at||r.at,_id:r.id})).sort((a,b)=>a.at-b.at);
   d.notes=X.notes.map(r=>({...r.data,id:r.id})).sort((a,b)=>b.at-a.at);
+  {const by={};(X.items||[]).forEach(r=>(by[r.kind]=by[r.kind]||[]).push({...r.data,id:r.id}));Object.entries(IK).forEach(([k,kind])=>d[k]=(by[kind]||[]).sort((a,b)=>(+b.at||0)-(+a.at||0)));
+   d.inbox={};(by.inbox||[]).sort((a,b)=>b.at-a.at).forEach(m=>{const sid=m.sid;const x={...m};delete x.sid;(d.inbox[sid]=d.inbox[sid]||[]).push(x)})}
+  d.plans={};d.students.forEach(s=>{const P=s.plan&&typeof s.plan==='object'?s.plan:{};Object.entries(P).forEach(([k,p])=>{const pc=d.courses.find(c=>(c.site||('p'+c.id))===k);if(!pc||!p||!p.exam||!Array.isArray(p.days))return;
+   const days=p.days.map(Number).filter(x=>x>=0&&x<7),mins=+p.mins||60;let items=[];try{items=genPlan(d,s.id,pc.id,fromIso(p.start||isoD(Date.now())),fromIso(p.exam),days,mins,false).items}catch(e){}
+   d.plans[s.id+'|'+pc.id]={sid:s.id,cid:pc.id,start:p.start||isoD(Date.now()),exam:p.exam,days,mins,items,at:+p.at||Date.now(),bot:false,site:true}})});
   (d.gifts||[]).forEach(g=>{if(g.st!=='sent')return;const e=d.enr.find(e=>e.gift===g.id&&e.cid===g.cid);if(e){g.st='red';g.redSid=e.sid;g.redAt=e.at}});
   (d.coupons||[]).forEach(cp=>{cp.used=d.orders.filter(o=>o.st==='paid'&&String(o.coupon||'').toUpperCase()===String(cp.code).toUpperCase()).length});
   d.courses.forEach(pc=>{const n=d.enr.filter(e=>e.cid===pc.id).length;pc.stats=Object.assign({stu:0,comp:0,rat:0},pc.stats||{},{stu:n,comp:d.enr.filter(e=>e.cid===pc.id&&e.completed).length})});
@@ -135,7 +160,7 @@
   {const _sv=save;save=function(silent){const r=_sv.apply(this,arguments);try{queue()}catch(e){}return r}}
   if(fresh)await push();else queue();
   g.remove();document.documentElement.style.overflow='';
-  setInterval(()=>{if(!document.hidden)pull(false)},20000);addEventListener('focus',()=>pull(false));
+  setInterval(()=>{if(!document.hidden)pull(false)},15000);presence();setInterval(presence,10000);addEventListener('focus',()=>pull(false));
   window.ETQ_LIVE={pull:()=>pull(true),push:()=>run(),get snap(){return SNAP},get st(){return {pulling,flight:!!flight,dirty,timer:!!timer}}}};
  const fail=m=>{$('ag-w').hidden=true;$('ag-f').hidden=false;$('ag-er').textContent=m};
  const out=()=>{sb.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};

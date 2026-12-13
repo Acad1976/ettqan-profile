@@ -18,7 +18,7 @@
     if(!c){if(b)return;c={k,cat:'other',sub:[tx2(pc.title,0),tx2(pc.title,1)],ins:pc.ins||'i1',stu:0,s:['',''],d:['',''],l:null,f:null,old:0,soon:false,cimg:pc.img||null};C.push(c)}
     c.code=pc.code||c.code;c.t=[tx2(pc.title,0),tx2(pc.title,1)];if(!b)c.sub=c.t;
     const dd=[tx2(pc.desc,0),tx2(pc.desc,1)];c.d=dd[0]||dd[1]?dd:(b?b.d:['','']);c.s=b&&b.d[0]===c.d[0]&&b.d[1]===c.d[1]?b.s:[cut(c.d[0]),cut(c.d[1])];
-    c.price=Math.round((+pc.price||0)*RATE*100)/100;c.old=b?b.old:0;if(c.old<=c.price)c.old=0;
+    c.price=Math.round((+pc.price||0)*(+(D.pub&&D.pub.rate)||RATE)*100)/100;c.old=b?b.old:0;if(c.old<=c.price)c.old=0;
     c.hid=pc.status!=='pub';if(!b){const lr=(pc.learn||[]).map(x=>Array.isArray(x)?x:[x,x]).filter(x=>x[0]||x[1]);c.l=lr.length?lr:null}c.cur=cur.length?cur:[[t('المحتوى','Content'),0]];c.lt=lt;c.lec=list.length;
     c.h=b?b.h:Math.max(1,Math.round(list.reduce((a,i)=>a+(+i.dur||0),0)/60));if(!b){c.stu=0;c.cimg=pc.img||null}else c.cimg2=pc.img||null;c.ins=pc.ins||c.ins||'i1';
     if(b){const lr=(pc.learn||[]).map(x=>Array.isArray(x)?x:[x,x]).filter(x=>x[0]||x[1]);c.l=lr.length?lr:b.l}
@@ -38,10 +38,10 @@
   const keepST=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
   /* fetch everything this visitor may see */
   const errOf=r=>r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
-  const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true');if(!r.ok||!Array.isArray(r.data))return false;
-   const nd={courses:[],qt:{},qz:{},instructors:[]};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{}});
+  const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true&id=neq.m:cert');if(!r.ok||!Array.isArray(r.data))return false;
+   const nd={courses:[],qt:{},qz:{},instructors:[],pub:{}};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{};else if(x.id==='m:pub')nd.pub=x.data||{}});
    nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
-  const loadMine=async(login)=>{if(!sb.ses){ME=null;return 'out'}
+  let loadMine=async(login)=>{if(!sb.ses){ME=null;return 'out'}
    const m=await sb.rpc('me',{p_login:!!login});if(!m.ok){if(m.status===401||m.status===403){sb.signOut();ME=null;return 'out'}return 'net'}
    const x=m.data;if(!x){sb.signOut();ME=null;return 'out'}
    if(!x.id){sb.signOut();ME=null;return x.admin?'admin':'out'}
@@ -92,9 +92,10 @@
   }).catch(e=>console.error(e));
   const push=()=>{GEN++;clearTimeout(tmr);tmr=setTimeout(flush,350)};
   /* redraw what is on screen after new data arrives */
-  const sig=()=>JSON.stringify([ST.u,ST.own,ST.inv,ST.plan,LIVE.map(c=>[c.k,c.price,c.t,c.lec,c.hid])]);
+  const sig=()=>JSON.stringify([ST.u,ST.own,ST.inv,ST.plan,LIVE.map(c=>[c.k,c.price,c.t,c.lec,c.hid]),(MY.items||[]).map(x=>[x.id,x.data&&(x.data.upd||x.data.st||x.data.read||x.data.reply&&1)]),D&&D.pub]);
+  const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('.gpage form')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
   let last='';
-  const redraw=force=>{const s=sig();if(!force&&s===last)return;last=s;try{renderSec();hdr();
+  const redraw=force=>{const s=sig();if(!force&&s===last)return;if(!force&&typing())return;last=s;try{renderSec();hdr();
    if(typeof open==='undefined'||!open||open==='login')return;
    if(open==='learn'&&ST.u){const r=parse(location.hash);if(r&&r[0]==='learn'&&ST.own[r[1]]&&document.querySelector('#qz .qz-q,#qz .qz-opt'))return}
    const r=parse(location.hash),res=r&&R[r[0]](r[1],r[2]);if(r&&res!==true){history.replaceState(null,'',ST.u?'#account':'#top');route()}}catch(e){}};
@@ -168,6 +169,7 @@
   addEventListener('hashchange',()=>{if(/access_token=/.test(location.hash)){fromLink();try{renderSec();hdr()}catch(e){}if(!REC)refresh(true)}});
   if(/error_code=|error=/.test(location.hash)){MSG=t('الرابط غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.','This link is invalid or has expired. Request a new one.');history.replaceState(null,'','#login')}
   if(!sb.ses&&ST.u){ST={own:{},inv:[],prev:ST.prev};keepST()}
+/*FEAT*/
   apply();BR=API;window.ETQ_REFRESH=()=>refresh(true);
   setTimeout(()=>{refresh(true);if(REC)setTimeout(()=>{try{R.login(null,false)}catch(e){}},0)},0);
   setInterval(()=>{if(!document.hidden)refresh(false)},30000);
