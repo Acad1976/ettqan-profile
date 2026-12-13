@@ -1,8 +1,8 @@
 /* ---------- live sync: dashboard <-> Supabase (trial launch) ---------- */
 (()=>{const CF=window.ETQ_SB,sb=window.ETQ_SBA=SBC(CF.url,CF.key,'etq-sba'),g=document.getElementById('adm-gate'),$=id=>document.getElementById(id);
  const RATE=2.6,AL={pmp:'pmp',capm:'capm',p6:'p6',rmp:'rmp',pba:'pba','ai-pm':'ai',jira:'jira'};
- const SYNC=['courses','quizzes','instructors','students','enr','orders','certs','ev','notes','tickets','reviews','comments','sresp','carts','leads','wregs','inbox','plans'];
- const IK={tickets:'ticket',reviews:'review',comments:'comment',sresp:'sresp',carts:'cart',leads:'lead',wregs:'wreg'};
+ const SYNC=['courses','quizzes','instructors','students','enr','orders','certs','ev','notes','tickets','reviews','comments','sresp','carts','leads','wregs','inbox','plans','devices','devLog'];
+ const IK={tickets:'ticket',reviews:'review',comments:'comment',sresp:'sresp',carts:'cart',leads:'lead',wregs:'wreg',devLog:'devlog'};
  const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const CLEAN={arr:['enr','orders','certs','comments','reviews','gifts','carts','repLog','sresp','tickets','devLog','renewals','simRes','leads','payouts','ev','notes','trash','audit','students'],obj:['plans','devices','devExtra','qstat','inbox']};
  const tx2=(a,i)=>Array.isArray(a)?(a[i]||a[0]||''):String(a||'');
@@ -25,23 +25,30 @@
  prevSeries=function(r){const N=HIST.length;if(r!=='m12'){const n=r==='d7'?7:30;return HIST.slice(N-2*n,N-n)}const out=[],end=new Date(HIST[N-1].d);
   for(let m=23;m>=12;m--){const a=new Date(end.getFullYear(),end.getMonth()-m,1).getTime(),b=new Date(end.getFullYear(),end.getMonth()-m+1,1).getTime();out.push(agg(HIST.filter(x=>x.d>=a&&x.d<b),a))}return out};
  window.ETQ_TREND=c=>{const now=new Date(),out=[];for(let m=11;m>=0;m--){const a=new Date(now.getFullYear(),now.getMonth()-m,1).getTime(),b=new Date(now.getFullYear(),now.getMonth()-m+1,1).getTime();out.push((DB.enr||[]).filter(e=>e.cid===c.id&&e.at>=a&&e.at<b).length)}return out};
- let ONLINE=[];window.ETQ_LIVENOW=()=>ONLINE.length;window.ETQ_ONLINE=()=>ONLINE.slice();
- const presence=async()=>{if(document.hidden)return;const r=await sb.sel('students','select=id,seen&seen=gt.'+(Date.now()-75000));if(!r.ok)return;const n=r.data.map(x=>x.id).sort();if(n.join()===ONLINE.join())return;ONLINE=n;
-  try{const el=document.getElementById('lnow');if(el)el.textContent=ONLINE.length}catch(e){}};
+ let ONLINE=[],ONL=[],PCOLS='id,seen,doing,email,nm:data->name';window.ETQ_LIVENOW=()=>ONLINE.length;window.ETQ_ONLINE=()=>ONL.slice();
+ const lnl=()=>{let S=[];try{S=DB.students||[]}catch(e){}if(!ONL.length)return `<p class="lnl-e">${T2('ما فيه أحد فاتح الموقع الحين.','Nobody has the site open right now.')}</p>`;
+  return ONL.map(o=>{const st=S.find(x=>x.id===o.id),nm=(st?(Array.isArray(st.name)?st.name[0]:st.name)||st.email:'')||o.nm||o.id;const ago=Math.max(0,Math.round((Date.now()-o.seen)/1000));
+   return `<button class="lnl-r" data-go="student/${o.id}"><i class="lnl-d"></i><span class="lnl-t"><b>${esc(nm)}</b><small>${esc(o.doing||T2('فاتح الموقع','On the site'))}</small></span><em>${ago<20?T2('الحين','now'):T2(`قبل ${ago} ث`,`${ago}s ago`)}</em></button>`}).join('')};
+ window.ETQ_LNL=lnl;
+ const presence=async()=>{if(document.hidden)return;let r=await sb.sel('students','select='+PCOLS+'&seen=gt.'+(Date.now()-75000)+'&order=seen.desc');
+  if(!r.ok&&PCOLS!=='id,seen'&&(r.status===400||r.status===404)){PCOLS='id,seen,email,nm:data->name';r=await sb.sel('students','select='+PCOLS+'&seen=gt.'+(Date.now()-75000)+'&order=seen.desc')}if(!r.ok)return;
+  ONL=r.data.map(x=>({id:x.id,seen:+x.seen,doing:x.doing||'',nm:(Array.isArray(x.nm)?x.nm[0]:x.nm)||x.email||''}));ONLINE=ONL.map(x=>x.id).sort();
+  try{const el=document.getElementById('lnow');if(el)el.textContent=ONLINE.length;const l=document.getElementById('lnl');if(l)l.innerHTML=lnl()}catch(e){}};
  notifyStu=function(sid,text){if(!sid)return;DB.inbox=DB.inbox||{};(DB.inbox[sid]=DB.inbox[sid]||[]).unshift({id:rid('ib'),text,at:Date.now(),read:false})};
  /* ---------- what the public site may read ---------- */
  const pubOf=d=>{const st=d.settings||{},sn=id=>{const s=(d.students||[]).find(x=>x.id===id);return s?tx2(s.name,0).split(/\s+/)[0]:''};
   return {rate:+(st.rates&&st.rates.USD)||RATE,rates:st.rates||{},fxAt:st.fxAt||0,
    pages:(d.pages||[]).filter(p=>!p.sys&&p.visible&&p.slug).map(p=>({slug:p.slug,title:p.title,body:p.body,menu:!!p.menu})),
    bundles:(d.bundles||[]).filter(b=>b.on&&Array.isArray(b.cids)&&b.cids.length>1).map(b=>({id:b.id,title:b.title,cids:b.cids,price:+b.price||0})),
-   webinars:(d.webinars||[]).filter(w=>w.on).map(w=>({id:w.id,title:w.title,desc:w.desc,at:+w.at,dur:+w.dur||60,price:+w.price||0,seats:+w.seats||0,taken:(d.wregs||[]).filter(r=>r.wid===w.id).length,mode:w.mode||'online'})),
+   webinars:(d.webinars||[]).filter(w=>w.on).map(w=>({id:w.id,title:w.title,desc:w.desc,at:+w.at,dur:+w.dur||60,price:+w.price||0,seats:+w.seats||0,taken:(d.wregs||[]).filter(r=>r.wid===w.id).length,mode:w.mode||'online',host:w.host||'',learn:w.learn||'',img:typeof w.img==='string'&&w.img.startsWith('data:')?w.id+':'+w.img.length:''})),
    surveys:(d.surveys||[]).filter(v=>v.on).map(v=>({id:v.id,name:v.name,cids:v.cids,trig:v.trig,qs:v.qs})),
    reviews:(d.reviews||[]).filter(r=>r.st==='ok').map(r=>({cid:r.cid,n:sn(r.sid),stars:+r.stars||5,text:r.text,at:r.at})),
    cert:(()=>{const c=certPub(d),ids=Object.keys(c.tpls);return ids.length?{on:true,v:ids.map(id=>id+':'+c.tpls[id].img.length+':'+cj(c.tpls[id].y)+c.tpls[id].color).join('|')}:{on:false}})()}};
  const certPub=d=>{const used=new Set((d.courses||[]).map(c=>c.tpl)),tpls={};(d.tpls||[]).forEach(t=>{if(used.has(t.id)&&typeof t.img==='string'&&t.img.startsWith('data:'))tpls[t.id]={img:t.img,color:t.color||'#202940',y:t.y||{name:47,course:61,date:76}}});return {tpls}};
  /* ---------- rows <-> platform objects ---------- */
  const evId=e=>e._id||('x'+Math.round(+e.at||0)+'_'+(e.t||'')+'_'+(e.sid||'')+'_'+(e.cid||''));
- const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{}};
+ const rowsOf=d=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{},devices:{}};
+  Object.entries(d.devices||{}).forEach(([sid,l])=>(Array.isArray(l)?l:[]).forEach(dv=>{if(!dv||!dv.did)return;const id=sid+'_'+dv.did;R.devices[id]={id,sid,did:dv.did,data:{name:dv.name||'',os:dv.os||'',br:dv.br||'',type:dv.type||'desktop',city:dv.city||''},first:Math.round(+dv.at||Date.now()),last:Math.round(+dv.last||Date.now())}}));
   (d.courses||[]).forEach(pc=>R.content['c:'+pc.id]={id:'c:'+pc.id,pub:true,data:pc});
   R.content['m:quizzes']={id:'m:quizzes',pub:false,data:d.quizzes||[]};
   R.content['m:qt']={id:'m:qt',pub:true,data:Object.fromEntries((d.quizzes||[]).map(q=>[q.id,tx2(q.title,1)]))};
@@ -53,6 +60,7 @@
   Object.entries(d.inbox||{}).forEach(([sid,l])=>(l||[]).forEach(m=>{if(!m.id)m.id=rid('ib');R.items[m.id]={id:m.id,kind:'inbox',sid,cid:null,at:Math.round(+m.at||Date.now()),data:{...m,sid}}}));
   R.content['m:pub']={id:'m:pub',pub:true,data:pubOf(d)};
   R.content['m:cert']={id:'m:cert',pub:true,data:certPub(d)};
+  R.content['m:wimg']={id:'m:wimg',pub:true,data:Object.fromEntries((d.webinars||[]).filter(w=>w.on&&typeof w.img==='string'&&w.img.startsWith('data:')).map(w=>[w.id,w.img]))};
   (d.students||[]).forEach(s=>{const x={...s};delete x.pw;delete x._seen;if(d.plans)x.plan=PL[s.id]||{};R.students[s.id]={id:s.id,email:String(s.email||'').trim()||(s.id+'@no-email.local'),active:s.active!==false,data:x}});
   (d.enr||[]).forEach(e=>{const id=e.sid+'|'+e.cid;R.enrollments[id]={id,sid:e.sid,cid:e.cid,data:e}});
   (d.orders||[]).forEach(o=>R.orders[String(o.no)]={id:String(o.no),sid:o.sid||null,data:o});
@@ -62,15 +70,15 @@
   return R};
  const cj=v=>v===undefined?'null':v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(x=>x===undefined?'null':cj(x)).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined&&typeof v[k]!=='function').sort().map(k=>JSON.stringify(k)+':'+cj(v[k])).join(',')+'}';
  const ser=R=>{const o={};Object.keys(R).forEach(t=>{o[t]={};Object.entries(R[t]).forEach(([id,r])=>o[t][id]=cj(r))});return o};
- const remoteRows=X=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{}};(X.items||[]).forEach(r=>R.items[r.id]={id:r.id,kind:r.kind,sid:r.sid,cid:r.cid,at:+r.at,data:r.data});
+ const remoteRows=X=>{const R={content:{},students:{},enrollments:{},orders:{},certs:{},events:{},notes:{},items:{},devices:{}};(X.devices||[]).forEach(r=>R.devices[r.id]={id:r.id,sid:r.sid,did:r.did,data:r.data,first:+r.first,last:+r.last});(X.items||[]).forEach(r=>R.items[r.id]={id:r.id,kind:r.kind,sid:r.sid,cid:r.cid,at:+r.at,data:r.data});
   X.content.forEach(r=>R.content[r.id]={id:r.id,pub:r.pub,data:r.data});X.students.forEach(r=>R.students[r.id]={id:r.id,email:r.email,active:r.active,data:r.data});
   X.enr.forEach(r=>R.enrollments[r.id]={id:r.id,sid:r.sid,cid:r.cid,data:r.data});X.orders.forEach(r=>R.orders[r.id]={id:r.id,sid:r.sid,data:r.data});
   X.certs.forEach(r=>R.certs[r.id]={id:r.id,sid:r.sid,cid:r.cid,data:r.data});X.ev.forEach(r=>R.events[r.id]={id:r.id,sid:r.sid,at:+r.at,data:r.data});X.notes.forEach(r=>R.notes[r.id]={id:r.id,at:+r.at,data:r.data});return R};
  let SNAP=null;
  /* ---------- read everything ---------- */
  const all=async(t,q)=>{let out=[],from=0;for(;;){const r=await sb.sel(t,q+'&limit=1000&offset='+from);if(!r.ok)throw r;out=out.concat(r.data);if(r.data.length<1000)return out;from+=1000}};
- const fetchAll=async()=>{const [content,students,enr,orders,certs,items,ev,notes,sd]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),all('items','select=id,kind,sid,cid,at,data').then(x=>{window.ETQ_NOITEMS=false;return x},r=>{if(r&&(r.status===404||r.status===400)){window.ETQ_NOITEMS=true;return []}throw r}),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[])]);
-  return {content,students,enr,orders,certs,items,ev,notes,sd}};
+ const fetchAll=async()=>{const [content,students,enr,orders,certs,items,ev,notes,sd,devices]=await Promise.all([all('content','select=id,pub,data'),all('students','select=id,email,active,data'),all('enrollments','select=id,sid,cid,data'),all('orders','select=id,sid,data'),all('certs','select=id,sid,cid,data'),all('items','select=id,kind,sid,cid,at,data').then(x=>{window.ETQ_NOITEMS=false;return x},r=>{if(r&&(r.status===404||r.status===400)){window.ETQ_NOITEMS=true;return []}throw r}),sb.sel('events','select=id,sid,at,data&order=at.desc&limit=400').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('notes','select=id,at,data&order=at.desc&limit=60').then(r=>{if(!r.ok)throw r;return r.data}),sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000').then(r=>r.ok?r.data:[]),all('devices','select=id,sid,did,data,first,last').then(x=>{window.ETQ_NODEV=false;return x},r=>{if(r&&(r.status===404||r.status===400)){window.ETQ_NODEV=true;return []}throw r})]);
+  return {content,students,enr,orders,certs,items,ev,notes,sd,devices}};
  const merge=(base,X)=>{const d=base,cm=Object.fromEntries(X.content.map(r=>[r.id,r.data]));
   if(cm['m:admin'])Object.assign(d,cm['m:admin']);
   const cs=X.content.filter(r=>r.id.startsWith('c:')).map(r=>r.data);if(cs.length)d.courses=cs.sort((a,b)=>(d.courses.findIndex(c=>c.id===a.id)+1||999)-(d.courses.findIndex(c=>c.id===b.id)+1||999));
@@ -81,7 +89,8 @@
   d.certs=X.certs.map(r=>({...r.data,no:r.id}));
   d.ev=X.ev.map(r=>({...r.data,at:+r.data.at||r.at,_id:r.id})).sort((a,b)=>a.at-b.at);
   d.notes=X.notes.map(r=>({...r.data,id:r.id})).sort((a,b)=>b.at-a.at);
-  {const by={};(X.items||[]).forEach(r=>(by[r.kind]=by[r.kind]||[]).push({...r.data,id:r.id}));Object.entries(IK).forEach(([k,kind])=>d[k]=(by[kind]||[]).sort((a,b)=>(+b.at||0)-(+a.at||0)));
+  {const by={};(X.items||[]).forEach(r=>(by[r.kind]=by[r.kind]||[]).push({...r.data,id:r.id}));Object.entries(IK).forEach(([k,kind])=>d[k]=(by[kind]||[]).sort((a,b)=>(+b.at||0)-(+a.at||0)));(d.tickets||[]).forEach(t=>{if(!TKP[t.pri])t.pri='mid';if(t.cat==='cert')t.cat='pdu';if(!TKC[t.cat])t.cat='other';if(!TKS[t.st])t.st='open';if(!Array.isArray(t.msgs)||!t.msgs.length)t.msgs=[{by:'s',t:['',''],at:+t.at||Date.now()}];if(!t.upd)t.upd=+t.at||Date.now();if(t.subj==null)t.subj=['',''];});
+   d.devices={};(X.devices||[]).forEach(r=>{const x=r.data||{};(d.devices[r.sid]=d.devices[r.sid]||[]).push({id:r.did,did:r.did,name:x.name||'',os:x.os||'',br:x.br||'',type:x.type||'desktop',city:x.city||'',at:+r.first,last:+r.last})});Object.values(d.devices).forEach(l=>l.sort((a,b)=>b.last-a.last));
    d.inbox={};(by.inbox||[]).sort((a,b)=>b.at-a.at).forEach(m=>{const sid=m.sid;const x={...m};delete x.sid;(d.inbox[sid]=d.inbox[sid]||[]).push(x)})}
   d.plans={};d.students.forEach(s=>{const P=s.plan&&typeof s.plan==='object'?s.plan:{};Object.entries(P).forEach(([k,p])=>{const pc=d.courses.find(c=>(c.site||('p'+c.id))===k);if(!pc||!p||!p.exam||!Array.isArray(p.days))return;
    const days=p.days.map(Number).filter(x=>x>=0&&x<7),mins=+p.mins||60;let items=[];try{items=genPlan(d,s.id,pc.id,fromIso(p.start||isoD(Date.now())),fromIso(p.exam),days,mins,false).items}catch(e){}
@@ -135,7 +144,7 @@
   if(!plan.length)return;
   const order=['content','students','enrollments','orders','certs','events','notes'];plan.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
   let bad=null;
-  for(const [t,up,del] of plan){if(t==='items'&&window.ETQ_NOITEMS){up.forEach(x=>SNAP[t][x.id]=S[t][x.id]);continue}for(let i=0;i<up.length;i+=200){const r=await sb.ups(t,up.slice(i,i+200));if(!r.ok){bad=r;break}up.slice(i,i+200).forEach(x=>SNAP[t][x.id]=S[t][x.id])}
+  for(const [t,up,del] of plan){if((t==='items'&&window.ETQ_NOITEMS)||(t==='devices'&&window.ETQ_NODEV)){up.forEach(x=>SNAP[t][x.id]=S[t][x.id]);continue}for(let i=0;i<up.length;i+=200){const r=await sb.ups(t,up.slice(i,i+200));if(!r.ok){bad=r;break}up.slice(i,i+200).forEach(x=>SNAP[t][x.id]=S[t][x.id])}
    if(bad)break;for(let i=0;i<del.length;i+=100){const ids=del.slice(i,i+100);const r=await sb.del(t,'id=in.('+ids.map(x=>'"'+String(x).replace(/"/g,'\\"')+'"').map(sb.enc).join(',')+')');if(!r.ok){bad=r;break}ids.forEach(x=>delete SNAP[t][x])}if(bad)break}
   if(bad){failN++;const m=bad.status===0?T2('ما قدرنا نحفظ على الخادم، تأكد من الإنترنت. بنحاول مرة ثانية.','Could not save to the server. Check your connection. We will retry.'):bad.err==='23505'?T2('ما انحفظ التغيير: البريد الإلكتروني مستخدم لطالب ثاني.','Not saved: the email is already used by another student.'):bad.status===401||bad.status===403||bad.err==='42501'?T2('انتهت جلستك أو ما عندك صلاحية. سجّل دخولك مرة ثانية.','Your session ended or lacks permission. Sign in again.'):T2('ما انحفظ التغيير على الخادم: ','Not saved to the server: ')+(bad.msg||bad.err);
    say(m,'bad');if(bad.err==='23505'||bad.err==='22P02'){await pull(true)}else if(failN<6)setTimeout(queue,4000*failN)}else failN=0};

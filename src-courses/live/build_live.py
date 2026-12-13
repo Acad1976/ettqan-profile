@@ -27,6 +27,7 @@ R=[('<body>','<body>'+g),('</title>','</title><meta name="robots" content="noind
  ('["finance",["التقارير المالية ومستحقات المدربين","Finance reports and instructor payouts"]]','["finance",["التقارير المالية","Finance reports"]]'),
  ('الخصومات والمستردات وضريبة القيمة المضافة ${f.vat}% ورسوم البوابة ومستحقات المدربين','الخصومات وضريبة القيمة المضافة ${f.vat}% ورسوم البوابة'),
  ('[T("مستحقات المدربين","Instructor payouts"),money(cur.ins)]','[T("رسوم بوابة الدفع","Gateway fees"),money(cur.fee)]'),
+ ('<div class="ticks" id="lnb" style="margin-top:10px">','<div class="lnl" id="lnl">${window.ETQ_LNL?ETQ_LNL():""}</div><div class="ticks" id="lnb" style="display:none">'),
  ('<b id="lnow">23</b>','<b id="lnow">${window.ETQ_LIVENOW?ETQ_LIVENOW():23}</b>'),
  ('${30+Math.round(Math.abs(Math.sin(i*.7))*60)}%','${window.ETQ_LIVENOW?4:30+Math.round(Math.abs(Math.sin(i*.7))*60)}%'),
  ('T("يدفع شخص قيمة الدورة ويهديها لغيره: يصل للمُهدى إليه كود يفتح به الدورة","Someone pays for a course and gives it to another person, who gets a code that unlocks it")','T("تهدي إتقان دورة مجاناً لأي شخص: تنفتح له أول ما يسجّل أو يدخل بإيميله، وتطلع له بطاقة فيها رسالتك","Ettqan gives a course for free: it opens when the person signs up or signs in with their email, with a card showing your message")'),
@@ -37,7 +38,7 @@ R=[('<body>','<body>'+g),('</title>','</title><meta name="robots" content="noind
  ('<div class="faint" style="font-size:12px">${money(g.amt)}</div>`},{h:["من","From"],v:g=>`<span>${esc(sname(g.from))}</span><div class="faint" style="font-size:12px">#${g.orderNo||"—"}</div>`}','<div class="faint" style="font-size:12px">${g.amt?money(g.amt):T("مجاناً","Free")}</div>`},{h:["من","From"],v:g=>`<span>${g.from?esc(sname(g.from)):T("إتقان","Ettqan")}</span>${g.orderNo?`<div class="faint" style="font-size:12px">#${g.orderNo}</div>`:""}`}')]
 for a,b in R:
     assert s.count(a)>=1,a;s=s.replace(a,b,1)
-for a,b in [('f[j]/f[j-1]','(f[j-1]?f[j]/f[j-1]:1)'),('f[4]/f[0]','(f[0]?f[4]/f[0]:0)'),('f[i]/f[i-1]','(f[i-1]?f[i]/f[i-1]:0)'),('f[i]/f[0]','(f[0]?f[i]/f[0]:0)'),('rv*(g[c]||0)/ts/5','rv*(g[c]||0)/(ts||1)/5'),('rv*ot/ts/5','rv*ot/(ts||1)/5')]:
+for a,b in [('f[j]/f[j-1]','(f[j-1]?f[j]/f[j-1]:1)'),('f[4]/f[0]','(f[0]?f[4]/f[0]:0)'),('f[i]/f[i-1]','(f[i-1]?f[i]/f[i-1]:0)'),('f[i]/f[0]','(f[0]?f[i]/f[0]:0)'),('rv*(g[c]||0)/ts/5','rv*(g[c]||0)/(ts||1)/5'),('rv*ot/ts/5','rv*ot/(ts||1)/5'),('Math.sqrt(v/f[0])*mh','Math.sqrt(f[0]?v/f[0]:0)*mh'),('inp.name==="tpl"?1600:900','inp.name==="tpl"?1600:inp.name==="wimg"?1400:900')]:
     assert a in s,a;s=s.replace(a,b)
 s=s.replace('sname(g.from)','(g.from?sname(g.from):T("إتقان","Ettqan"))')
 k=s.rindex('</body>');s=s[:k]+tail+s[k:]

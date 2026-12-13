@@ -38,12 +38,25 @@
   const keepST=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
   /* fetch everything this visitor may see */
   const errOf=r=>r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
-  const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true&id=neq.m:cert');if(!r.ok||!Array.isArray(r.data))return false;
+  const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true&id=not.in.(m:cert,m:wimg)');if(!r.ok||!Array.isArray(r.data))return false;
    const nd={courses:[],qt:{},qz:{},instructors:[],pub:{}};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{};else if(x.id==='m:pub')nd.pub=x.data||{}});
    nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
-  let loadMine=async(login)=>{if(!sb.ses){ME=null;return 'out'}
+  let KICKED='';
+  const devInfo=()=>{const u=navigator.userAgent||'',os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X|Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':t('جهاز','Device');
+   const br=/Edg\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
+   const type=/iPad|Tablet/.test(u)||(/Android/.test(u)&&!/Mobile/.test(u))||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'tablet':/Mobi|iPhone|Android/.test(u)?'phone':'desktop';
+   let city='';try{city=(Intl.DateTimeFormat().resolvedOptions().timeZone||'').split('/').pop().replace(/_/g,' ')}catch(e){}
+   return {name:os+(br?' · '+br:''),os,br,type,city}};
+  let loadMine=async(login,fresh)=>{if(!sb.ses){ME=null;return 'out'}
    const m=await sb.rpc('me',{p_login:!!login});if(!m.ok){if(m.status===401||m.status===403){sb.signOut();ME=null;return 'out'}return 'net'}
    const x=m.data;if(!x){sb.signOut();ME=null;return 'out'}
+   if(x.dev==='out'){
+    if(fresh){const h=await sb.rpc('dev_hello',{p_info:devInfo()});
+     if(!h.ok){sb.signOut();ME=null;return 'net'}
+     if(h.data==='blocked'){sb.signOut();ME=null;MSG=t('وصلت للحد المسموح من الأجهزة لحسابك. ادخل من جهازك المعتاد، أو تواصل مع إتقان لإضافة هذا الجهاز.','You have reached the device limit for your account. Use your usual device, or contact Ettqan to add this one.');return 'blocked'}
+     if(String(h.data).startsWith('kicked'))KICKED=String(h.data).slice(7)||t('جهاز قديم','an older device');
+     return loadMine(login,false)}
+    sb.signOut();ME=null;MSG=t('سجّلنا خروجك من هذا الجهاز، لأن حسابك دخل من جهاز ثاني أو لأن إتقان أخرجته. سجّل دخولك من جديد.','You were signed out on this device because your account signed in on another device, or Ettqan signed it out. Sign in again.');return 'devout'}
    if(!x.id){sb.signOut();ME=null;return x.admin?'admin':'out'}
    if(x.active===false){sb.signOut();ME=null;MSG=t('حسابك موقوف حالياً. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.');return 'suspended'}
    await loadGifts();
@@ -109,7 +122,8 @@
    finally{busy=false}};
   const lmsg=()=>{if(!MSG)return;const m=$i('lg-in')&&$i('lg-in').querySelector('.lg-msg');if(m){m.hidden=false;m.classList.add('bad');m.textContent=MSG}MSG=''};
   /* sign-in, sign-up, purchase */
-  const after=async(login)=>{const s=await loadMine(login);
+  const after=async(login)=>{const s=await loadMine(login,true);
+   if(s==='blocked'||s==='devout'){const m=MSG;MSG='';return {err:m,f:'p'}}
    if(s==='admin')return {err:t('هذا حساب لوحة التحكم، ادخل من رابط اللوحة الخاص.','This is a dashboard account. Sign in from the dashboard link.'),f:'e'};
    if(s==='suspended'){const m=MSG;MSG='';return {err:m,f:'e'}}
    if(s!=='ok'){sb.signOut();ME=null;return {err:t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'),f:'p'}}
