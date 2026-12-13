@@ -428,3 +428,9 @@ html[data-theme=dark] .qz-map button.ans{background:var(--gold);border-color:var
 .lg-msg.bad{color:#b42318;background:rgba(180,35,24,.06);border-color:rgba(180,35,24,.25)}
 .ac-inv .rf{color:#8a5a00;background:rgba(217,164,65,.14);border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700}
 .cp-hero img[src$="logo-gold.webp"],.cc-cov img[src$="logo-gold.webp"],.ac-courses img[src$="logo-gold.webp"],.ah-cont>img[src$="logo-gold.webp"],.ck-sum img[src$="logo-gold.webp"]{object-fit:contain;padding:8%;background:#202940}
+.ck-perr{margin:10px 0 0;color:#b42318;font-size:.88rem;line-height:1.6}
+[data-theme=dark] .ck-perr{color:#ff9a8f}
+#ap-eh{display:block;margin-top:6px;font-size:.8rem}
+.ac-prof input[readonly]{background:var(--soft,#f8f5ef);color:var(--mute);cursor:not-allowed}
+.vf-res .ck-spin{flex:none;margin-top:2px;border-color:rgba(181,136,73,.25);border-top-color:#b58849}
+.lg-tabs[hidden],#lg-fp[hidden]{display:none!important}

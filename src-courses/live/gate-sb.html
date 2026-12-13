@@ -1,0 +1,23 @@
+<div id="adm-gate" role="dialog" aria-modal="true" aria-labelledby="ag-h" dir="rtl"><style>
+#adm-gate{position:fixed;inset:0;z-index:99999;background:#202940;display:grid;place-items:center;padding:20px;font-family:var(--n),"IBM Plex Sans Arabic",Tahoma,sans-serif}
+#adm-gate form,#adm-gate .ag-wait{width:min(420px,100%);background:#fff;border-radius:20px;padding:32px;display:grid;gap:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+#adm-gate img{height:44px;width:auto;justify-self:start;filter:invert(1) sepia(1) saturate(3) hue-rotate(5deg) brightness(.75)}
+#adm-gate h1{font:700 1.5rem/1.3 var(--h),var(--n),sans-serif;color:#202940;margin:0}
+#adm-gate p{margin:0;color:#5d6477;font-size:.92rem;line-height:1.7}
+#adm-gate label{font-weight:600;color:#1d2333;font-size:.9rem;display:grid;gap:6px}
+#adm-gate input{height:48px;border:1px solid #e7e1d6;border-radius:10px;padding:0 14px;font:1rem inherit;direction:ltr;color:#1d2333;background:#fff}
+#adm-gate input:focus{outline:2px solid #b58849;outline-offset:1px}
+#adm-gate button{height:50px;border:0;border-radius:10px;background:#b58849;color:#fff;font:700 1rem inherit;cursor:pointer}
+#adm-gate button:disabled{opacity:.7;cursor:progress}
+#adm-gate .er{color:#b42318;font-size:.88rem;min-height:1.2em}
+#adm-gate small{color:#5d6477;font-size:.8rem;text-align:center}#adm-gate small a{color:#8a6633}
+#adm-gate .ag-wait{justify-items:center;text-align:center}
+#adm-gate .ag-sp{width:34px;height:34px;border:3px solid #e7e1d6;border-top-color:#b58849;border-radius:50%;animation:agsp 1s linear infinite}
+#adm-gate [hidden]{display:none!important}
+@keyframes agsp{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){#adm-gate .ag-sp{animation-duration:3s}}
+</style><div class="ag-wait" id="ag-w" role="status"><span class="ag-sp" aria-hidden="true"></span><p id="ag-wt">جارٍ التحقق من الدخول...</p></div>
+<form id="ag-f" novalidate hidden><img id="ag-logo" alt="إتقان"><h1 id="ag-h">لوحة تحكم إتقان</h1><p>دخول المشرفين فقط.</p>
+<label>البريد الإلكتروني<input id="ag-e" type="email" autocomplete="username" required></label>
+<label>كلمة المرور<input id="ag-p" type="password" autocomplete="current-password" required></label>
+<span class="er" id="ag-er" role="alert"></span><button type="submit" id="ag-b">دخول</button><small><a href="../">موقع الطالب</a></small></form>
+<script>document.documentElement.style.overflow='hidden';</script></div>

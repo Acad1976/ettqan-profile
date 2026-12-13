@@ -1,6 +1,10 @@
 import re,json,sys
 p=sys.argv[1];s=open(p,encoding='utf8').read()
-css=open('/tmp/crs/crs.css').read()+open('/tmp/crs/crs2.css').read();sec=open('/tmp/crs/sec.html').read();pages=open('/tmp/crs/pages.html').read();js=open('/tmp/crs/crs.js').read().replace('/*DATA*/',open('/tmp/crs/data.js').read()).replace('/*DEMO0*/',"if(ST.u&&String(ST.u.e).toLowerCase()==='admin@ettqan.demo'){ST.u=null;if(ST.prev&&String(ST.prev.e).toLowerCase()==='admin@ettqan.demo')ST.prev=null;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}" if __import__('os').environ.get('DEMO') else '').replace('/*BRIDGE*/',open('/tmp/crs/bridge.js').read() if __import__('os').environ.get('DEMO') else '').replace('/*DEMO*/',open('/tmp/crs/demo-login.js').read() if __import__('os').environ.get('DEMO') else '')
+css=open('/tmp/crs/crs.css').read()+open('/tmp/crs/crs2.css').read();sec=open('/tmp/crs/sec.html').read();pages=open('/tmp/crs/pages.html').read();import os
+LIVE=os.environ.get('LIVE')
+js=open('/tmp/crs/crs.js').read()
+if LIVE:
+    js=js.replace('/*BRIDGE*/',open('/tmp/crs/sbridge.js').read()).replace('/*DEMO*/','').replace('/*DEMO0*/','').replace('/*DATA*/',open('/tmp/crs/data.js').read()).replace('/*DEMO0*/',"if(ST.u&&String(ST.u.e).toLowerCase()==='admin@ettqan.demo'){ST.u=null;if(ST.prev&&String(ST.prev.e).toLowerCase()==='admin@ettqan.demo')ST.prev=null;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}" if __import__('os').environ.get('DEMO') else '').replace('/*BRIDGE*/',open('/tmp/crs/bridge.js').read() if __import__('os').environ.get('DEMO') else '').replace('/*DEMO*/',open('/tmp/crs/demo-login.js').read() if __import__('os').environ.get('DEMO') else '')
 def rep(a,b,cnt=1):
     global s
     assert s.count(a)>=1,('missing',a[:80])
@@ -38,5 +42,8 @@ rep('const H=document.documentElement,D={','const H=document.documentElement,D={
 a=s.index(" if(FINE){const sel='.btn,.pd-go,.gp-back,.btt';");b=s.index("{passive:true});\n",a);b=s.index("\n",s.index("pointerleave",b))+1
 s=s[:a]+s[b:]
 # 8 js before closing body
-k=s.rindex('</body>');s=s[:k]+'<script>\n'+js+'\n</script>\n'+s[k:]
+pre=''
+if LIVE:
+    pre='<script>window.ETQ_SB='+open(LIVE).read().strip()+';\n'+open('/tmp/crs/sbc.js').read()+'</script>\n'
+k=s.rindex('</body>');s=s[:k]+pre+'<script>\n'+js+'\n</script>\n'+s[k:]
 open(p,'w',encoding='utf8').write(s);print('patched')
