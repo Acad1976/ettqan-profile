@@ -32,4 +32,7 @@ window.SBC=(url,key,store)=>{let ses=null,OUT=null,refreshing=null;
   patch:(t,q,b)=>rest(t+'?'+q,{m:'PATCH',b,h:{Prefer:'return=minimal'}}),
   del:(t,q)=>rest(t+'?'+q,{m:'DELETE',h:{Prefer:'return=minimal'}}),
   rpc:(fn,args)=>rest('rpc/'+fn,{m:'POST',b:args||{}}),
+  auth:async(path,o={})=>{const tk=await token();if(!tk)return {ok:false,status:401,err:'no_session'};return req('/auth/v1/'+path,{...o,tok:tk})},
+  setSes:s=>{if(s&&s.access_token)keep(s)},
+  get aal(){try{return JSON.parse(atob(ses.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aal||''}catch(e){return ''}},
   enc}};
