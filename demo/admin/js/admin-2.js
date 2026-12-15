@@ -1,0 +1,1 @@
+try{if(localStorage.getItem("etq-th")==="dark")document.documentElement.classList.add("dark");var l=localStorage.getItem("etq-l");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}

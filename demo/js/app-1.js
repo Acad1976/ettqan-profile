@@ -1,0 +1,1 @@
+try{var _t=localStorage.getItem("ettqan-theme"),_l=localStorage.getItem("ettqan-lang"),_h=document.documentElement;if(_t==="dark")_h.dataset.theme="dark";if(_l==="en"){_h.lang="en";_h.dir="ltr"}}catch(e){}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("ettqan-intro"))document.documentElement.classList.add("intro")}catch(e){}
