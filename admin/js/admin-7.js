@@ -188,8 +188,8 @@
   const c=await check();if(c!=='ok'){sb.signOut();er.textContent=c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت.':'هذا الحساب ما له صلاحية دخول اللوحة.';return}
   $('ag-f').hidden=true;$('ag-w').hidden=false;start()});
  (async()=>{try{localStorage.removeItem('etq-adm')}catch(e){}
-  if(!sb.ses){fail('');$('ag-e').focus();return}
+  if(!sb.ses){let had=false;try{had=!!localStorage.getItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(had){location.reload();return}fail('');$('ag-e').focus();return}
   const m=await mfa();if(m==='out'){sb.signOut();fail('');$('ag-e').focus();return}if(m==='net'){fail('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.');return}
-  const c=await check();if(c==='ok')return start();if(c==='no')sb.signOut();fail(c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'');$('ag-e').focus()})();
+  const c=await check();if(c==='ok')return start();if(c==='no'){sb.signOut();let had=false;try{had=!!localStorage.getItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(had){location.reload();return}}fail(c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'');$('ag-e').focus()})();
 })();
 
