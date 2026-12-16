@@ -161,7 +161,7 @@
    if(flight||dirty)return;
    SNAP=S;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}syncIn()}catch(e){console.error('pull',e);if(e&&e.status===401){out()}}finally{pulling=false}};
  /* ---------- start ---------- */
- const start=async()=>{$('ag-wt').textContent='جارٍ تحميل البيانات...';
+ const start=async()=>{try{sessionStorage.removeItem('etq-adm-rl')}catch(e){}$('ag-wt').textContent='جارٍ تحميل البيانات...';
   let X;try{X=await fetchAll();SD=X.sd}catch(e){return fail(e.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'صار خطأ في تحميل البيانات: '+(e.msg||e.err||''))}
   const fresh=!X.content.some(r=>r.id==='m:admin');let d=JSON.parse(JSON.stringify(DB));if(fresh)d=firstRun(d);d=merge(d,X);if(d.liveClean!==2)clean2(d);
   if(fresh){d.courses.forEach(pc=>pc.stats={stu:0,comp:0,rat:0})}
@@ -174,6 +174,9 @@
   g.remove();document.documentElement.style.overflow='';
   setInterval(()=>{if(!document.hidden)pull(false)},15000);presence();setInterval(presence,10000);addEventListener('focus',()=>pull(false));
   window.ETQ_LIVE={pull:()=>pull(true),push:()=>run(),get snap(){return SNAP},get st(){return {pulling,flight:!!flight,dirty,timer:!!timer}}}};
+ /* cached data from an earlier admin session is wiped once, with one reload; the flag stops a reload loop because the board writes fresh sample data on every boot */
+ const purge=()=>{let had=false,done=false;try{done=sessionStorage.getItem('etq-adm-rl')==='1';had=!!localStorage.getItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(had&&!done){try{sessionStorage.setItem('etq-adm-rl','1')}catch(e){}location.reload();return true}return false};
+ const go=()=>start().catch(e=>{console.error(e);if($('ag-w'))fail('صار خطأ أثناء فتح اللوحة. أعد تحميل الصفحة، ولو تكرر أرسل لنا صورة الشاشة.')});
  const fail=m=>{$('ag-w').hidden=true;$('ag-f').hidden=false;$('ag-er').textContent=m};
  const out=()=>{sb.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
  const mfa=async()=>window.ETQ_MFA?window.ETQ_MFA.gate():'ok';
@@ -186,10 +189,10 @@
   if(!r.ok){er.textContent=r.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت.':r.err==='invalid_credentials'||r.err==='invalid_grant'?'البريد أو كلمة المرور غير صحيحة.':r.err==='over_request_rate_limit'?'محاولات كثيرة. انتظر دقيقة وحاول مرة ثانية.':'تعذّر الدخول: '+(r.msg||r.err);$('ag-p').select();return}
   const m=await mfa();if(m==='out'){sb.signOut();$('ag-p').value='';return}if(m==='net'){er.textContent='ما قدرنا نتصل بالخادم. تأكد من الإنترنت.';return}
   const c=await check();if(c!=='ok'){sb.signOut();er.textContent=c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت.':'هذا الحساب ما له صلاحية دخول اللوحة.';return}
-  $('ag-f').hidden=true;$('ag-w').hidden=false;start()});
+  $('ag-f').hidden=true;$('ag-w').hidden=false;go()});
  (async()=>{try{localStorage.removeItem('etq-adm')}catch(e){}
-  if(!sb.ses){let had=false;try{had=!!localStorage.getItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(had){location.reload();return}fail('');$('ag-e').focus();return}
+  if(!sb.ses){if(purge())return;fail('');$('ag-e').focus();return}
   const m=await mfa();if(m==='out'){sb.signOut();fail('');$('ag-e').focus();return}if(m==='net'){fail('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.');return}
-  const c=await check();if(c==='ok')return start();if(c==='no'){sb.signOut();let had=false;try{had=!!localStorage.getItem(KEY);localStorage.removeItem(KEY)}catch(e){}if(had){location.reload();return}}fail(c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'');$('ag-e').focus()})();
+  const c=await check();if(c==='ok')return go();if(c==='no'){sb.signOut();if(purge())return;}fail(c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'');$('ag-e').focus()})();
 })();
 

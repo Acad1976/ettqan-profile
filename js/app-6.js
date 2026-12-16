@@ -63,7 +63,7 @@
 
  let BY=Object.fromEntries(C.map(c=>[c.k,c])),LIVE=C.filter(c=>!c.soon),BR=null;
  const badge=k=>BY[k]&&BY[k].cimg!==undefined&&!BY[k].img?(BY[k].cimg||'img/logo-gold.webp'):`img/badges/${k}.webp`,cover=c=>c.cimg2||(c.img?`img/courses/${c.img}.webp`:(c.cimg||'img/logo-gold.webp')),nm=c=>c.t?c.t[L()]:c.sub[L()];
- const fmt=n=>n.toLocaleString('en-US'),usd=n=>`${fmt(Math.round(n))} $`,OMR=1/2.6,omr=n=>`${fmt(Math.round(n*OMR))} ${t('ر.ع.','OMR')}`,omr3=n=>`${(n*OMR).toFixed(3)} ${t('ر.ع.','OMR')}`,off=c=>Math.round((1-c.price/c.old)*100);
+ const fmt=n=>n.toLocaleString('en-US'),usd=n=>`${fmt(Math.round(n))} $`,OMR=()=>1/(+window.ETQ_FX||2.6),omr=n=>`${fmt(Math.round(n*OMR()))} ${t('ر.ع.','OMR')}`,omr3=n=>`${(n*OMR()).toFixed(3)} ${t('ر.ع.','OMR')}`,off=c=>Math.round((1-c.price/c.old)*100);
  const bd=s=>esc(s).replace(/([A-Za-z][A-Za-z0-9&;\-]*(?: [A-Za-z0-9&;\-]+)*[®™]?)/g,m=>'<bdi>'+m.replace(/[^\s]*-[^\s]*/g,w=>`<span class="nw">${w}</span>`)+'</bdi>');
  const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
  const dts=ms=>new Date(ms).toLocaleDateString(EN()?'en-GB':'ar-OM-u-nu-latn',{day:'numeric',month:'long',year:'numeric'});
@@ -444,6 +444,7 @@
   const cut=s=>{s=String(s||'');return s.length>150?s.slice(0,147).replace(/\s+\S*$/,'')+'...':s};
   let D=null,ME=null,MY={enr:[],orders:[],certs:[]},MSG='',REC=false,ONLINE=true;
   try{D=JSON.parse(localStorage.getItem(CK))}catch(e){}
+  const FXR=()=>+(D&&D.pub&&D.pub.rate)||RATE;window.ETQ_FX=FXR();
   const pcOf=k=>D&&D.courses.find(pc=>keyOf(pc)===k);
   const QM='\u2063',itT=it=>{if(it.type!=='quiz')return tx2(it.title,1);const q=D.qz&&D.qz[it.quiz];return String((q&&tx2(q.title,1))||(D.qt&&D.qt[it.quiz])||tx2(it.title,1)||'Quiz')+QM};
   /* dashboard -> site: courses (same rules as the local demo bridge) */
@@ -453,7 +454,7 @@
     if(!c){if(b)return;c={k,cat:'other',sub:[tx2(pc.title,0),tx2(pc.title,1)],ins:pc.ins||'i1',stu:0,s:['',''],d:['',''],l:null,f:null,old:0,soon:false,cimg:pc.img||null};C.push(c)}
     c.code=pc.code||c.code;c.t=[tx2(pc.title,0),tx2(pc.title,1)];if(!b)c.sub=c.t;
     const dd=[tx2(pc.desc,0),tx2(pc.desc,1)];c.d=dd[0]||dd[1]?dd:(b?b.d:['','']);c.s=b&&b.d[0]===c.d[0]&&b.d[1]===c.d[1]?b.s:[cut(c.d[0]),cut(c.d[1])];
-    c.price=Math.round((+pc.price||0)*(+(D.pub&&D.pub.rate)||RATE)*100)/100;c.old=b?b.old:0;if(c.old<=c.price)c.old=0;
+    c.price=(+pc.price||0)*FXR();c.old=b?b.old:0;if(c.old<=c.price)c.old=0;
     c.hid=pc.status!=='pub';if(!b){const lr=(pc.learn||[]).map(x=>Array.isArray(x)?x:[x,x]).filter(x=>x[0]||x[1]);c.l=lr.length?lr:null}c.cur=cur.length?cur:[[t('المحتوى','Content'),0]];c.lt=lt;c.lec=list.length;
     c.h=b?b.h:Math.max(1,Math.round(list.reduce((a,i)=>a+(+i.dur||0),0)/60));if(!b){c.stu=0;c.cimg=pc.img||null}else c.cimg2=pc.img||null;c.ins=pc.ins||c.ins||'i1';
     if(b){const lr=(pc.learn||[]).map(x=>Array.isArray(x)?x:[x,x]).filter(x=>x[0]||x[1]);c.l=lr.length?lr:b.l}
@@ -470,13 +471,13 @@
      cert:ce?{no:ce.data.no||ce.id,at:ce.data.at,rev:ce.data.st==='revoked'}:(o.cert&&o.cert.wait?o.cert:null)};
     if(!own[k].cert&&ids.length&&own[k].done.length>=ids.length&&!CTRY[k]){CTRY[k]=1;own[k].cert={no:'…',at:Date.now(),wait:1}}});
    ST.own=own;
-   ST.inv=MY.orders.map(o=>o.data).filter(o=>o&&(o.st==='paid'||o.st==='refund')).sort((a,b)=>b.at-a.at).map(o=>{const pc=D&&D.courses.find(c=>c.id===o.cid);return {no:'ETQ-'+o.no,k:pc?keyOf(pc):'',amt:Math.round(((+o.amt||0)-(+o.disc||0))*RATE*100)/100,at:o.at,st:o.st}})};
+   ST.inv=MY.orders.map(o=>o.data).filter(o=>o&&(o.st==='paid'||o.st==='refund')).sort((a,b)=>b.at-a.at).map(o=>{const pc=D&&D.courses.find(c=>c.id===o.cid);return {no:'ETQ-'+o.no,k:pc?keyOf(pc):'',amt:((+o.amt||0)-(+o.disc||0))*FXR(),at:o.at,st:o.st}})};
   const keepST=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
   /* fetch everything this visitor may see */
   const errOf=r=>r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
   const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true&id=not.in.(m:cert,m:wimg)');if(!r.ok||!Array.isArray(r.data))return false;
    const nd={courses:[],qt:{},qz:{},instructors:[],pub:{}};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{};else if(x.id==='m:pub')nd.pub=x.data||{}});
-   nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
+   nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;window.ETQ_FX=FXR();try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
   let KICKED='';
   const devInfo=()=>{const u=navigator.userAgent||'',os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X|Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux':t('جهاز','Device');
    const br=/Edg\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/SamsungBrowser/.test(u)?'Samsung':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';
@@ -594,7 +595,7 @@
     MY.orders.push({id:String(r.data.no),data:r.data});MY.enr.push({id:ME.id+'|'+pc.id,cid:pc.id,data:{at:r.data.at,done:{},quiz:{},last:r.data.at}});pull();keepST();last=sig();
     setTimeout(()=>refresh(true),50);return {no:'ETQ-'+r.data.no}},
    coupon:async(k,code)=>{const pc=pcOf(k);if(!pc)return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};const r=await sb.rpc('coupon_check',{p_cid:pc.id,p_code:code});
-    if(!r.ok)return {err:errOf(r)};const x=r.data||{};if(x.err)return {err:(CPE[x.err]||CPE.coupon_invalid)()};return {code:x.code,disc:Math.round((+x.disc||0)*RATE*100)/100}},
+    if(!r.ok)return {err:errOf(r)};const x=r.data||{};if(x.err)return {err:(CPE[x.err]||CPE.coupon_invalid)()};return {code:x.code,disc:(+x.disc||0)*FXR()}},
    quiz:(k,n)=>{const pc=pcOf(k);if(!pc)return null;const it=its(pc)[n];if(!it||it.type!=='quiz')return null;const q=D.qz&&D.qz[it.quiz];if(!q||!Array.isArray(q.qs)||!q.qs.length)return null;
     const srv=!q.qs.some(x=>x&&x.a!=null);const qs=q.qs.map(x=>x&&Array.isArray(x.o)&&x.o.length>1?{q:tx2(x.t,1),qa:tx2(x.t,0),o:x.o.map(o=>tx2(o,1)),oa:x.o.map(o=>tx2(o,0)),a:srv?-1:+x.a||0}:null);
     if(srv){if(qs.some(x=>!x))return null;qs.srv=true;qs.qid=it.quiz;qs.pass=Math.min(100,Math.max(1,+q.pass||70))}return srv?qs:qs.filter(Boolean)},
