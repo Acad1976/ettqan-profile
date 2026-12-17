@@ -588,6 +588,7 @@
     let r=await sb.rpc('buy',{p_cid:pc.id,p_coupon:code||''});if(!r.ok&&r.err==='PGRST202'&&!code)r=await sb.rpc('buy',{p_cid:pc.id});
     if(!r.ok){const m=r.msg;if(m==='already_enrolled'){await refresh(true);return {no:(ST.inv.find(v=>v.k===k)||{}).no||''}}
      if(m==='course_unavailable')return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};
+     if(m==='payment_required')return {err:t('الدفع الإلكتروني يتفعّل قريباً. للتسجيل في الدورات المدفوعة الحين تواصل معنا على واتساب.','Online payment is coming soon. To join a paid course now, contact us on WhatsApp.')};
      if(m==='suspended')return {err:t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.')};
      if(CPE[m])return {err:CPE[m]()};
      if(m==='not_signed_in'||r.status===401)return {err:t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),out:true};
@@ -634,7 +635,7 @@
   const PUB=()=>(D&&D.pub)||{};
   const itemsOf=k=>(MY.items||[]).filter(x=>x.kind===k).map(x=>x.data);
   const TXI=a=>tx2(a,L());
-  const ERR={not_signed_in:()=>t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),suspended:()=>t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.'),
+  const ERR={payment_required:()=>t('الدفع الإلكتروني يتفعّل قريباً. للتسجيل في الدورات المدفوعة الحين تواصل معنا على واتساب.','Online payment is coming soon. To join a paid course now, contact us on WhatsApp.'),not_signed_in:()=>t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),suspended:()=>t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.'),
    too_many:()=>t('أرسلت رسائل كثيرة. انتظر قليلاً وحاول مرة ثانية.','You sent a lot of messages. Wait a bit and try again.'),empty:()=>t('اكتب رسالتك أولاً.','Write your message first.'),
    not_enrolled:()=>t('هذا متاح للمشتركين في الدورة فقط.','This is only for students enrolled in the course.'),already_reviewed:()=>t('أرسلت تقييمك لهذه الدورة من قبل.','You already reviewed this course.'),
    already_answered:()=>t('أرسلت إجاباتك من قبل. شكراً لك.','You already answered. Thank you.'),bundle_unavailable:()=>t('هذه الباقة غير متاحة حالياً.','This bundle is not available right now.'),

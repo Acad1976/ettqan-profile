@@ -1,1 +1,1 @@
-location.replace('../../admin/'+location.search+location.hash);
+location.replace('../../');
