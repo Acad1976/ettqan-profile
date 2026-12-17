@@ -72,7 +72,7 @@ ul,ol{padding:0;list-style:none}
 @media(prefers-reduced-motion:no-preference){.btn:not(:disabled):active{scale:.96;transition:scale .15s ease-out,background-color .2s}}
 
 /* header */
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px}
 .brand img{height:46px;width:auto}
 nav.main{display:flex;gap:30px;font-size:.95rem;color:var(--mute)}
@@ -188,7 +188,7 @@ nav.main a[aria-current="true"]{color:var(--head);border-color:var(--gold)}
 
 /* gallery dialog */
 dialog.gal{width:min(1100px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:14px;background:var(--white);color:var(--ink);overscroll-behavior:contain}
-dialog.gal::backdrop{background:rgba(29,35,51,.72);backdrop-filter:blur(4px)}
+dialog.gal::backdrop{background:rgba(29,35,51,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .gal .stage{position:relative;background:#0f1320;height:min(68dvh,60vw);display:flex;align-items:center;justify-content:center}
 .gal .stage img{max-width:100%;max-height:100%;object-fit:contain}
 .gal .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;flex-wrap:wrap}
@@ -563,7 +563,7 @@ h1,h2{font-weight:400}
 @media(max-width:960px){.gl-head{grid-template-columns:1fr;gap:0}.gl-grid{grid-template-columns:1fr 1fr}.gl-grid li.big{grid-row:auto}.gl-grid li.big .gl-im{flex:none;aspect-ratio:16/9;min-height:0}}
 @media(max-width:600px){.gl-grid{grid-template-columns:1fr}.gl-grid li.big{grid-column:auto}}
 dialog.lb{width:min(1200px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:20px;background:#0f1320;color:#fff;overflow:hidden;overscroll-behavior:contain}
-dialog.lb::backdrop{background:rgba(15,19,32,.8);backdrop-filter:blur(6px)}
+dialog.lb::backdrop{background:rgba(15,19,32,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .lb figure{margin:0;display:flex;flex-direction:column}
 .lb img{width:100%;max-height:calc(100dvh - 150px);object-fit:contain;background:#0f1320}
 .lb figcaption{display:flex;flex-direction:column;gap:2px;padding:16px 84px 18px;text-align:center;background:#fff;color:var(--head)}
@@ -617,7 +617,7 @@ html.gp-open,html.gp-open body{overflow:hidden}
 .gpage{position:fixed;inset:0;z-index:120;background:#fff;overflow-y:auto;overscroll-behavior:contain;opacity:0;transform:translateY(24px);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
 .gpage.on{opacity:1;transform:none}
 .gpage[hidden]{display:none}
-.gp-bar{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.gp-bar{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .gp-bar .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
 .gp-bar img{height:46px;width:auto}
 .gp-back{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px 0 14px;border:1px solid var(--line);border-radius:999px;color:var(--head);font-size:.95rem}
@@ -714,7 +714,7 @@ html.cur-on body,html.cur-on body *{cursor:none!important}
 html.cur-on dialog,html.cur-on dialog *{cursor:auto!important}
 html.cur-on dialog button,html.cur-on dialog a{cursor:pointer!important}
 .cur.hov{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(181,136,73,.14);border-color:rgba(181,136,73,.7)}
-.cur.img{width:84px;height:84px;margin:-42px 0 0 -42px;background:rgba(32,41,64,.25);border-color:#fff;backdrop-filter:blur(2px)}
+.cur.img{width:84px;height:84px;margin:-42px 0 0 -42px;background:rgba(32,41,64,.25);border-color:#fff;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .cur.down{scale:.85}
 
 /* vision band: animated words on the free side */
