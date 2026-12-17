@@ -179,7 +179,10 @@
  const go=()=>start().catch(e=>{console.error(e);if($('ag-w'))fail('صار خطأ أثناء فتح اللوحة. أعد تحميل الصفحة، ولو تكرر أرسل لنا صورة الشاشة.')});
  const fail=m=>{$('ag-w').hidden=true;$('ag-f').hidden=false;$('ag-er').textContent=m};
  const out=()=>{sb.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
- const mfa=async()=>window.ETQ_MFA?window.ETQ_MFA.gate():'ok';
+ /* only accounts listed as admins get to the code step; every admin must pass it */
+ const pre=async()=>{const r=await sb.rpc('admin_status');if(!r.ok)return r.status===0?'net':'ok';return r.data&&r.data.member?'ok':'no'};
+ const MFAERR='تعذّر تشغيل التحقق الثنائي. أعد تحميل الصفحة، ولو تكرر تواصل مع الدعم الفني.';
+ const mfa=async()=>{const p=await pre();if(p!=='ok')return p;return window.ETQ_MFA?window.ETQ_MFA.gate():'err'};
  const check=async()=>{const r=await sb.rpc('is_admin');if(!r.ok)return r.status===0?'net':'no';return r.data===true?'ok':'no'};
  addEventListener('click',e=>{const b=e.target.closest('[data-a="signOut"],[data-a="toStudent"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.a==='signOut')out();else location.href='../'},true);
  try{$('ag-logo').src=LOGO_W}catch(e){$('ag-logo').remove()}
@@ -187,12 +190,12 @@
   if(!em||!pw){er.textContent='أدخل البريد وكلمة المرور.';return}b.disabled=true;b.textContent='لحظة...';er.textContent='';
   const r=await sb.signIn(em,pw);b.disabled=false;b.textContent='دخول';
   if(!r.ok){er.textContent=r.status===0?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت.':r.err==='invalid_credentials'||r.err==='invalid_grant'?'البريد أو كلمة المرور غير صحيحة.':r.err==='over_request_rate_limit'?'محاولات كثيرة. انتظر دقيقة وحاول مرة ثانية.':'تعذّر الدخول: '+(r.msg||r.err);$('ag-p').select();return}
-  const m=await mfa();if(m==='out'){sb.signOut();$('ag-p').value='';return}if(m==='net'){er.textContent='ما قدرنا نتصل بالخادم. تأكد من الإنترنت.';return}
+  const m=await mfa();if(m==='out'){sb.signOut();$('ag-p').value='';return}if(m==='net'){er.textContent='ما قدرنا نتصل بالخادم. تأكد من الإنترنت.';return}if(m==='no'){sb.signOut();er.textContent='هذا الحساب ما له صلاحية دخول اللوحة.';return}if(m==='err'){sb.signOut();er.textContent=MFAERR;return}
   const c=await check();if(c!=='ok'){sb.signOut();er.textContent=c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت.':'هذا الحساب ما له صلاحية دخول اللوحة.';return}
   $('ag-f').hidden=true;$('ag-w').hidden=false;go()});
  (async()=>{try{localStorage.removeItem('etq-adm')}catch(e){}
   if(!sb.ses){if(purge())return;fail('');$('ag-e').focus();return}
-  const m=await mfa();if(m==='out'){sb.signOut();fail('');$('ag-e').focus();return}if(m==='net'){fail('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.');return}
+  const m=await mfa();if(m==='out'||m==='no'){sb.signOut();fail('');$('ag-e').focus();return}if(m==='net'){fail('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.');return}if(m==='err'){sb.signOut();fail(MFAERR);return}
   const c=await check();if(c==='ok')return go();if(c==='no'){sb.signOut();if(purge())return;}fail(c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'');$('ag-e').focus()})();
 })();
 

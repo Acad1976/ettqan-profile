@@ -9,19 +9,32 @@
   const v=await S().auth('factors/'+fid+'/verify',{m:'POST',b:{challenge_id:c.data&&c.data.id,code}});if(v.ok&&v.data&&v.data.access_token)S().setSes(v.data);return v};
  const codeInput=()=>el('input',{type:'text',inputmode:'numeric',autocomplete:'one-time-code',maxlength:'6',pattern:'[0-9]{6}',placeholder:'123456',dir:'ltr',style:'letter-spacing:6px;text-align:center;font-size:1.3rem'});
 
- /* step at sign-in: ask for the code when the account has a linked app */
+ /* step at sign-in: every admin needs the authenticator code. An admin with no linked app links one here first (it cannot be skipped). */
+ const qrOf=q=>{q=String(q||'');if(/^<svg/i.test(q))return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q);const i=q.indexOf(',');if(/^data:image\/svg\+xml/i.test(q)&&i>0&&/[<#]/.test(q.slice(i+1)))return q.slice(0,i)+','+encodeURIComponent(q.slice(i+1));return /^data:image\//i.test(q)?q:''};
  const gate=async()=>{const g=document.getElementById('adm-gate');if(!g||!S()||!S().auth)return 'ok';
-  const F=await factors();if(!F.r.ok)return F.r.status===0?'net':'ok';
-  if(!F.ok.length||S().aal==='aal2')return 'ok';
-  const fid=F.ok[0].id,keepH=[...g.children].map(n=>[n,n.hidden]);keepH.forEach(([n])=>{n.hidden=true});
-  const inp=codeInput(),er=el('div',{class:'er',role:'alert'}),b=el('button',{type:'submit',text:'تحقق'}),
+  if(S().aal==='aal2')return 'ok';
+  const F=await factors();if(!F.r.ok)return F.r.status===0?'net':'err';
+  const keepH=[...g.children].map(n=>[n,n.hidden]);keepH.forEach(([n])=>{n.hidden=true});
+  let fid,head;
+  if(F.ok.length){fid=F.ok[0].id;head=[el('h1',{text:'رمز التحقق'}),el('p',{text:'افتح تطبيق المصادقة في جوالك واكتب الرمز المكوّن من 6 أرقام.'})]}
+  else{for(const u of F.un)await S().auth('factors/'+u.id,{m:'DELETE'});
+   const r=await S().auth('factors',{m:'POST',b:{factor_type:'totp',friendly_name:'Ettqan '+new Date().toISOString().slice(0,16),issuer:'Ettqan'}});
+   if(!r.ok||!r.data||!r.data.totp){keepH.forEach(([n,h])=>{n.hidden=h});return r.status===0?'net':'err'}
+   fid=r.data.id;const src=qrOf(r.data.totp.qr_code);
+   head=[el('h1',{text:'اربط تطبيق المصادقة'}),
+    el('p',{text:'لوحة التحكم تطلب التحقق الثنائي لكل مشرف. افتح Google Authenticator أو Microsoft Authenticator في جوالك وامسح الرمز.'}),
+    src?el('img',{src,alt:'رمز QR للربط',style:'width:190px;height:190px;justify-self:center;background:#fff;border-radius:8px;padding:6px;filter:none'}):null,
+    el('p',{text:'أو اكتب هذا المفتاح في التطبيق:'}),
+    el('code',{text:String(r.data.totp.secret||''),dir:'ltr',style:'display:block;word-break:break-all;background:#f4efe6;padding:10px;border-radius:8px;font-size:.9rem;user-select:all'}),
+    el('p',{text:'بعدها اكتب الرمز المكوّن من 6 أرقام اللي يظهر في التطبيق.'})]}
+  const inp=codeInput(),er=el('div',{class:'er',role:'alert'}),b=el('button',{type:'submit',text:F.ok.length?'تحقق':'تفعيل والدخول'}),
    cancel=el('a',{href:'#',text:'خروج'}),
-   f=el('form',{id:'ag-m',novalidate:''},[el('h1',{text:'رمز التحقق'}),el('p',{text:'افتح تطبيق المصادقة في جوالك واكتب الرمز المكوّن من 6 أرقام.'}),el('label',{},[document.createTextNode('الرمز'),inp]),er,b,el('small',{},[cancel])]);
+   f=el('form',{id:'ag-m',novalidate:''},[...head,el('label',{},[document.createTextNode('الرمز'),inp]),er,b,el('small',{},[cancel])]);
   g.appendChild(f);setTimeout(()=>inp.focus(),30);
   return new Promise(res=>{const done=v=>{f.remove();keepH.forEach(([n,h])=>{n.hidden=h});res(v)};
    cancel.addEventListener('click',e=>{e.preventDefault();done('out')});
    f.addEventListener('submit',async e=>{e.preventDefault();const code=inp.value.replace(/\D/g,'');if(code.length!==6){er.textContent='اكتب الرمز كاملاً (6 أرقام).';return}
-    b.disabled=true;b.textContent='لحظة...';er.textContent='';const v=await verify(fid,code);b.disabled=false;b.textContent='تحقق';
+    b.disabled=true;const t0=b.textContent;b.textContent='لحظة...';er.textContent='';const v=await verify(fid,code);b.disabled=false;b.textContent=t0;
     if(v.ok&&S().aal==='aal2')return done('ok');er.textContent=errMsg(v);inp.select()})})};
 
  /* setup from the account menu */
@@ -37,12 +50,12 @@
  const open=async()=>{shell(L('المصادقة الثنائية','Two-step sign-in'),[P(L('لحظة...','One moment...'))]);
   const F=await factors();if(!box)return;
   if(!F.r.ok){const c=shell(L('المصادقة الثنائية','Two-step sign-in'),[P(errMsg(F.r))]);const x=btn(L('إغلاق','Close'));x.onclick=close;c.appendChild(x);return}
-  if(F.ok.length){const er=ER(),off=btn(L('إلغاء ربط التطبيق','Unlink the app')),x=btn(L('إغلاق','Close'),1);
-   shell(L('المصادقة الثنائية مفعّلة','Two-step sign-in is on'),[P(L('حسابك مربوط بتطبيق مصادقة، واللوحة تطلب الرمز عند كل دخول جديد.','Your account is linked to an authenticator app, and the dashboard asks for its code at each new sign-in.')),er,el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},[x,off])]);
+  if(F.ok.length){const er=ER(),off=btn(L('تغيير التطبيق','Change the app')),x=btn(L('إغلاق','Close'),1);
+   shell(L('المصادقة الثنائية مفعّلة','Two-step sign-in is on'),[P(L('حسابك مربوط بتطبيق مصادقة، واللوحة تطلب الرمز عند كل دخول جديد. التحقق الثنائي إلزامي لكل المشرفين.','Your account is linked to an authenticator app, and the dashboard asks for its code at each new sign-in. Two-step sign-in is required for every admin.')),er,el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},[x,off])]);
    x.onclick=close;
-   off.onclick=async()=>{if(!confirm(L('بعد إلغاء الربط ما راح تطلب اللوحة الرمز. متأكد؟','After unlinking, the dashboard stops asking for the code. Are you sure?')))return;
+   off.onclick=async()=>{if(!confirm(L('بعد إلغاء الربط بنسجّل خروجك، وعند الدخول القادم تربط تطبيقاً جديداً. متأكد؟','After unlinking you are signed out, and you link a new app at the next sign-in. Are you sure?')))return;
     off.disabled=true;const r=await S().auth('factors/'+F.ok[0].id,{m:'DELETE'});off.disabled=false;
-    if(r.ok){close();try{toast(L('أُلغي ربط تطبيق المصادقة','Authenticator app unlinked'))}catch(e){}}else er.textContent=S().aal!=='aal2'?L('سجّل خروج وادخل من جديد بالرمز، ثم ألغِ الربط.','Sign out and sign in again with the code, then unlink.'):errMsg(r)};return}
+    if(r.ok){close();try{S().signOut()}catch(e){}location.reload()}else er.textContent=S().aal!=='aal2'?L('سجّل خروج وادخل من جديد بالرمز، ثم ألغِ الربط.','Sign out and sign in again with the code, then unlink.'):errMsg(r)};return}
   for(const u of F.un)await S().auth('factors/'+u.id,{m:'DELETE'});
   const r=await S().auth('factors',{m:'POST',b:{factor_type:'totp',friendly_name:'Ettqan '+new Date().toISOString().slice(0,16),issuer:'Ettqan'}});if(!box)return;
   if(!r.ok||!r.data||!r.data.totp){const c=shell(L('المصادقة الثنائية','Two-step sign-in'),[P(errMsg(r))]);const x=btn(L('إغلاق','Close'));x.onclick=close;c.appendChild(x);return}

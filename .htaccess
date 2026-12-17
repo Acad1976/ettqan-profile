@@ -1,0 +1,16 @@
+# Security headers for Apache / LiteSpeed hosting (for example Hostinger on ettqan.com).
+# GitHub Pages ignores this file; there the pages use their <meta> CSP and GitHub's own HTTPS + HSTS.
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(self)"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob: https:; frame-src 'self' https: blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests; connect-src 'self' data: blob: https://kicfwwahusbctmjsqntf.supabase.co wss://kicfwwahusbctmjsqntf.supabase.co https://open.er-api.com"
+  Header unset X-Powered-By
+</IfModule>

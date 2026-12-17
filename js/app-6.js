@@ -474,7 +474,7 @@
    ST.inv=MY.orders.map(o=>o.data).filter(o=>o&&(o.st==='paid'||o.st==='refund')).sort((a,b)=>b.at-a.at).map(o=>{const pc=D&&D.courses.find(c=>c.id===o.cid);return {no:'ETQ-'+o.no,k:pc?keyOf(pc):'',amt:((+o.amt||0)-(+o.disc||0))*FXR(),at:o.at,st:o.st}})};
   const keepST=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
   /* fetch everything this visitor may see */
-  const errOf=r=>r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
+  const errOf=r=>r&&r.msg==='phone_taken'?t('رقم الهاتف هذا مسجّل لحساب ثاني.','This phone number belongs to another account.'):r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
   const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true&id=not.in.(m:cert,m:wimg)');if(!r.ok||!Array.isArray(r.data))return false;
    const nd={courses:[],qt:{},qz:{},instructors:[],pub:{}};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{};else if(x.id==='m:pub')nd.pub=x.data||{}});
    nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;window.ETQ_FX=FXR();try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
@@ -588,6 +588,7 @@
     let r=await sb.rpc('buy',{p_cid:pc.id,p_coupon:code||''});if(!r.ok&&r.err==='PGRST202'&&!code)r=await sb.rpc('buy',{p_cid:pc.id});
     if(!r.ok){const m=r.msg;if(m==='already_enrolled'){await refresh(true);return {no:(ST.inv.find(v=>v.k===k)||{}).no||''}}
      if(m==='course_unavailable')return {err:t('هذه الدورة غير متاحة حالياً.','This course is not available right now.')};
+     if(m==='payment_required')return {err:t('الدفع الإلكتروني يتفعّل قريباً. للتسجيل في الدورات المدفوعة الحين تواصل معنا على واتساب.','Online payment is coming soon. To join a paid course now, contact us on WhatsApp.')};
      if(m==='suspended')return {err:t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.')};
      if(CPE[m])return {err:CPE[m]()};
      if(m==='not_signed_in'||r.status===401)return {err:t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),out:true};
@@ -634,7 +635,7 @@
   const PUB=()=>(D&&D.pub)||{};
   const itemsOf=k=>(MY.items||[]).filter(x=>x.kind===k).map(x=>x.data);
   const TXI=a=>tx2(a,L());
-  const ERR={not_signed_in:()=>t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),suspended:()=>t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.'),
+  const ERR={payment_required:()=>t('الدفع الإلكتروني يتفعّل قريباً. للتسجيل في الدورات المدفوعة الحين تواصل معنا على واتساب.','Online payment is coming soon. To join a paid course now, contact us on WhatsApp.'),not_signed_in:()=>t('انتهت جلستك. سجّل دخولك مرة ثانية.','Your session ended. Sign in again.'),suspended:()=>t('حسابك موقوف. تواصل مع إتقان.','Your account is suspended. Contact Ettqan.'),
    too_many:()=>t('أرسلت رسائل كثيرة. انتظر قليلاً وحاول مرة ثانية.','You sent a lot of messages. Wait a bit and try again.'),empty:()=>t('اكتب رسالتك أولاً.','Write your message first.'),
    not_enrolled:()=>t('هذا متاح للمشتركين في الدورة فقط.','This is only for students enrolled in the course.'),already_reviewed:()=>t('أرسلت تقييمك لهذه الدورة من قبل.','You already reviewed this course.'),
    already_answered:()=>t('أرسلت إجاباتك من قبل. شكراً لك.','You already answered. Thank you.'),bundle_unavailable:()=>t('هذه الباقة غير متاحة حالياً.','This bundle is not available right now.'),
