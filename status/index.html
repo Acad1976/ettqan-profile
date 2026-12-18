@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests; connect-src 'self' https://kicfwwahusbctmjsqntf.supabase.co">
+<title>حالة منصة إتقان</title>
+<style>
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:#f8f5ef;color:#1d2333}
+main{max-width:560px;margin:8vh auto;padding:0 20px}
+h1{color:#202940;font-size:1.5rem;margin:0 0 4px}
+p.sub{color:#5d6477;margin:0 0 24px}
+ul{list-style:none;padding:0;margin:0;background:#fff;border:1px solid #e7e1d6;border-radius:14px}
+li{display:flex;justify-content:space-between;gap:12px;padding:16px 18px;border-top:1px solid #e7e1d6}
+li:first-child{border-top:0}
+b{font-weight:600}
+span{font-variant-numeric:tabular-nums}
+.ok{color:#1f7a4d}.bad{color:#b3261e}.wait{color:#5d6477}
+small{display:block;color:#5d6477;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>حالة المنصة</h1>
+<p class="sub">فحص مباشر لكل جزء. الصفحة تتحدّث كل 30 ثانية.</p>
+<ul>
+<li><b>الموقع</b><span id="s-site" class="ok">يعمل</span></li>
+<li><b>قاعدة البيانات</b><span id="s-db" class="wait">جارٍ الفحص...</span></li>
+<li><b>زمن الاستجابة</b><span id="s-ms" class="wait">-</span></li>
+<li><b>آخر نسخة احتياطية</b><span id="s-bk" class="wait">-</span></li>
+</ul>
+<small id="s-at"></small>
+</main>
+<script src="../js/app-5.js?v=041d68b9"></script>
+<script src="status.js?v=d54220f3"></script>
+</body>
+</html>

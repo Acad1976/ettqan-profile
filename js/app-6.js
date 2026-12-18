@@ -424,7 +424,7 @@
   if(!/^image\/(png|jpeg|webp)$/.test(file.type)){er.textContent=t('اختر صورة بصيغة JPG أو PNG أو WEBP.','Choose a JPG, PNG or WEBP image.');return}
   if(file.size>5*1024*1024){er.textContent=t('حجم الصورة أكبر من 5 ميجابايت.','The image is larger than 5 MB.');return}
   const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
-   ST.u.pic=c.toDataURL('image/jpeg',.85);ST.prev=ST.u;save();R.account('profile');const m2=PG.account.querySelector('.lg-msg');if(m2){m2.hidden=false;m2.innerHTML=IC.chk+`<span>${t('تم تحديث صورتك.','Your photo was updated.')}</span>`}};
+   ST.u.pic=(w=>w.startsWith('data:image/webp')?w:c.toDataURL('image/jpeg',.85))(c.toDataURL('image/webp',.82));ST.prev=ST.u;save();R.account('profile');const m2=PG.account.querySelector('.lg-msg');if(m2){m2.hidden=false;m2.innerHTML=IC.chk+`<span>${t('تم تحديث صورتك.','Your photo was updated.')}</span>`}};
   img.onerror=()=>{URL.revokeObjectURL(url);er.textContent=t('ما قدرنا نقرأ الصورة، جرّب صورة ثانية.','We could not read this image. Try another one.')};img.src=url});
  PG.account.addEventListener('click',e=>{if(e.target.closest('#ap-rm')){delete ST.u.pic;ST.prev=ST.u;save();R.account('profile')}});
  /* ---------- language and theme switches inside student pages ---------- */
@@ -475,7 +475,12 @@
   const keepST=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
   /* fetch everything this visitor may see */
   const errOf=r=>r&&r.msg==='phone_taken'?t('رقم الهاتف هذا مسجّل لحساب ثاني.','This phone number belongs to another account.'):r.status===0?t('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.','We could not reach the server. Check your connection and try again.'):t('صار خطأ في الخادم. حاول مرة ثانية بعد قليل.','Something went wrong on the server. Try again shortly.');
-  const loadContent=async()=>{const r=await sb.sel('content','select=id,data&pub=eq.true&id=not.in.(m:cert,m:wimg)');if(!r.ok||!Array.isArray(r.data))return false;
+  let CSIG='';
+  const loadContent=async()=>{const Q='&pub=eq.true&id=not.in.(m:cert,m:wimg)';
+   /* cheap check first: only download the full content again when a row changed */
+   const v=await sb.sel('content','select=id,updated_at'+Q);if(!v.ok||!Array.isArray(v.data))return false;const sig=v.data.map(x=>x.id+'@'+x.updated_at).sort().join('|');
+   if(sig&&sig===CSIG&&D&&Array.isArray(D.courses)&&D.courses.length){window.ETQ_FX=FXR();return true}
+   const r=await sb.sel('content','select=id,data'+Q);if(!r.ok||!Array.isArray(r.data))return false;CSIG=sig;
    const nd={courses:[],qt:{},qz:{},instructors:[],pub:{}};r.data.forEach(x=>{if(x.id.startsWith('c:'))nd.courses.push(x.data);else if(x.id==='m:qt')nd.qt=x.data||{};else if(x.id==='m:instructors')nd.instructors=x.data||[];else if(x.id==='m:qz')nd.qz=x.data||{};else if(x.id==='m:pub')nd.pub=x.data||{}});
    nd.courses.sort((a,b)=>String(a.id).localeCompare(String(b.id)));D=nd;window.ETQ_FX=FXR();try{localStorage.setItem(CK,JSON.stringify(D))}catch(e){}return true};
   let KICKED='';

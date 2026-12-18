@@ -152,11 +152,15 @@
   if(bad){failN++;const m=bad.status===0?T2('ما قدرنا نحفظ على الخادم، تأكد من الإنترنت. بنحاول مرة ثانية.','Could not save to the server. Check your connection. We will retry.'):bad.err==='23505'?T2('ما انحفظ التغيير: البريد الإلكتروني مستخدم لطالب ثاني.','Not saved: the email is already used by another student.'):bad.status===401||bad.status===403||bad.err==='42501'?T2('انتهت جلستك أو ما عندك صلاحية. سجّل دخولك مرة ثانية.','Your session ended or lacks permission. Sign in again.'):T2('ما انحفظ التغيير على الخادم: ','Not saved to the server: ')+(bad.msg||bad.err);
    say(m,'bad');if(bad.err==='23505'||bad.err==='22P02'){await pull(true)}else if(failN<6)setTimeout(queue,4000*failN)}else failN=0};
  const queue=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(run,700)};
- const run=()=>{if(flight)return flight.then(()=>{if(dirty)run()});dirty=false;flight=push().catch(e=>{console.error(e)}).finally(()=>{flight=null;if(dirty)queue()})};
+ const run=()=>{timer=null;if(flight)return flight.then(()=>{if(dirty)run()});dirty=false;flight=push().catch(e=>{console.error(e)}).finally(()=>{flight=null;if(dirty)queue()})};
  /* ---------- read changes made on the site ---------- */
  let pulling=false;
+ let LSIG='',LFULL=0;
  const pull=async(force)=>{if(pulling||flight||dirty||timer&&!force)return;pulling=true;try{
-   const X=await fetchAll(),S=ser(remoteRows(X)),sdc=cj(X.sd)!==cj(SD);SD=X.sd;
+   /* skip the full download when nothing changed (checked with one small call); still refresh visit counters, and do a full pull every 5 minutes */
+   let sig='';if(!force){const g=await sb.rpc('admin_sig',{});if(g.ok&&typeof g.data==='string')sig=g.data;
+    if(sig&&sig===LSIG&&Date.now()-LFULL<300000){const r=await sb.sel('stats_daily','select=day,k,n&order=day.desc&limit=3000');if(r.ok&&cj(r.data)!==cj(SD)){SD=r.data;try{buildHist();syncRender()}catch(e){}}return}}
+   const X=await fetchAll();if(sig){LSIG=sig;LFULL=Date.now()}else if(force){LSIG='';}const S=ser(remoteRows(X)),sdc=cj(X.sd)!==cj(SD);SD=X.sd;
    if(!force&&cj(S)===cj(SNAP)){if(sdc){try{buildHist();syncRender()}catch(e){}}return}const d=merge(JSON.parse(JSON.stringify(DB)),X);
    if(flight||dirty)return;
    SNAP=S;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}syncIn()}catch(e){console.error('pull',e);if(e&&e.status===401){out()}}finally{pulling=false}};
