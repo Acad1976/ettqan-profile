@@ -7,3 +7,6 @@ document.documentElement.style.overflow='hidden';
  var b=document.createElement('button');b.type='button';b.textContent='إعادة التحميل';b.style.cssText='height:42px;padding:0 18px';
  b.addEventListener('click',function(){location.reload()});w.appendChild(p);w.appendChild(b)},12000);
  addEventListener('load',function(){var g=document.getElementById('adm-gate');if(!g)clearTimeout(tm)});})();
+/* show / hide the password */
+(function(){var b=document.getElementById('ag-tg'),p=document.getElementById('ag-p');if(!b||!p)return;
+ b.addEventListener('click',function(){var on=p.type==='password';p.type=on?'text':'password';b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'إخفاء كلمة المرور':'إظهار كلمة المرور');p.focus()})})();

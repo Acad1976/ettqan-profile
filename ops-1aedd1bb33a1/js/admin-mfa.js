@@ -10,31 +10,39 @@
  const codeInput=()=>el('input',{type:'text',inputmode:'numeric',autocomplete:'one-time-code',maxlength:'6',pattern:'[0-9]{6}',placeholder:'123456',dir:'ltr',style:'letter-spacing:6px;text-align:center;font-size:1.3rem'});
 
  /* step at sign-in: every admin needs the authenticator code. An admin with no linked app links one here first (it cannot be skipped). */
- const qrOf=q=>{q=String(q||'');if(/^<svg/i.test(q))return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q);const i=q.indexOf(',');if(/^data:image\/svg\+xml/i.test(q)&&i>0&&/[<#]/.test(q.slice(i+1)))return q.slice(0,i)+','+encodeURIComponent(q.slice(i+1));return /^data:image\//i.test(q)?q:''};
+ const svgUrl=q=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q);
+ const qrOf=t=>{t=t||{};
+  try{if(t.uri&&typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(String(t.uri));q.make();return svgUrl(q.createSvgTag({cellSize:6,margin:2,scalable:true}))}}catch(e){}
+  let q=String(t.qr_code||'');const k=q.indexOf('<svg');if(k>=0&&!/^data:image\/svg\+xml;base64,/i.test(q))return svgUrl(decodeURIComponent(q.slice(k).replace(/%(?![0-9a-f]{2})/gi,'%25')));return /^data:image\//i.test(q)?q:''};
+ const IC=d=>{const n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 24 24');n.setAttribute('aria-hidden','true');n.innerHTML=d;return n};
  const gate=async()=>{const g=document.getElementById('adm-gate');if(!g||!S()||!S().auth)return 'ok';
   if(S().aal==='aal2')return 'ok';
   const F=await factors();if(!F.r.ok)return F.r.status===0?'net':'err';
-  const keepH=[...g.children].map(n=>[n,n.hidden]);keepH.forEach(([n])=>{n.hidden=true});
+  const host=document.getElementById('ag-main')||g,keepH=[...host.children].map(n=>[n,n.hidden]);keepH.forEach(([n])=>{n.hidden=true});
+  const eye=t=>el('span',{class:'ag-eye'},[IC('<path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>'),document.createTextNode(t)]);
+  const steps=n=>el('div',{class:'ag-steps','aria-hidden':'true'},[el('i',{class:'on'}),el('i',{class:n>1?'on':''}),el('i',{class:n>2?'on':''})]);
   let fid,head;
-  if(F.ok.length){fid=F.ok[0].id;head=[el('h1',{text:'رمز التحقق'}),el('p',{text:'افتح تطبيق المصادقة في جوالك واكتب الرمز المكوّن من 6 أرقام.'})]}
+  if(F.ok.length){fid=F.ok[0].id;head=[steps(3),eye('التحقق الثنائي'),el('div',{},[el('h1',{text:'رمز التحقق'}),el('p',{text:'افتح تطبيق المصادقة في جوالك واكتب الرمز المكوّن من 6 أرقام.'})])]}
   else{for(const u of F.un)await S().auth('factors/'+u.id,{m:'DELETE'});
    const r=await S().auth('factors',{m:'POST',b:{factor_type:'totp',friendly_name:'Ettqan '+new Date().toISOString().slice(0,16),issuer:'Ettqan'}});
    if(!r.ok||!r.data||!r.data.totp){keepH.forEach(([n,h])=>{n.hidden=h});return r.status===0?'net':'err'}
-   fid=r.data.id;const src=qrOf(r.data.totp.qr_code);
-   head=[el('h1',{text:'اربط تطبيق المصادقة'}),
-    el('p',{text:'لوحة التحكم تطلب التحقق الثنائي لكل مشرف. افتح Google Authenticator أو Microsoft Authenticator في جوالك وامسح الرمز.'}),
-    src?el('img',{src,alt:'رمز QR للربط',style:'width:190px;height:190px;justify-self:center;background:#fff;border-radius:8px;padding:6px;filter:none'}):null,
-    el('p',{text:'أو اكتب هذا المفتاح في التطبيق:'}),
-    el('code',{text:String(r.data.totp.secret||''),dir:'ltr',style:'display:block;word-break:break-all;background:#f4efe6;padding:10px;border-radius:8px;font-size:.9rem;user-select:all'}),
-    el('p',{text:'بعدها اكتب الرمز المكوّن من 6 أرقام اللي يظهر في التطبيق.'})]}
-  const inp=codeInput(),er=el('div',{class:'er',role:'alert'}),b=el('button',{type:'submit',text:F.ok.length?'تحقق':'تفعيل والدخول'}),
+   fid=r.data.id;const src=qrOf(r.data.totp),sec=String(r.data.totp.secret||''),cp=el('button',{type:'button',text:'نسخ'});
+   cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(sec);cp.textContent='نُسخ ✓'}catch(e){cp.textContent='انسخه يدوياً'}setTimeout(()=>{cp.textContent='نسخ'},2000)});
+   head=[steps(2),eye('إعداد لمرة واحدة'),
+    el('div',{},[el('h1',{text:'اربط تطبيق المصادقة'}),el('p',{text:'التحقق الثنائي إلزامي لكل مشرف. تحتاج تسويه مرة وحدة بس.'})]),
+    el('div',{class:'ag-qr'},[src?el('img',{src,alt:'رمز QR لربط تطبيق المصادقة'}):null,
+     el('ol',{},[el('li',{text:'ثبّت Google Authenticator أو Microsoft Authenticator.'}),el('li',{text:'اضغط + ثم «مسح رمز QR».'}),el('li',{text:'اكتب الرمز اللي يظهر في التطبيق.'})])]),
+    el('label',{},[document.createTextNode('ما تقدر تمسح الرمز؟ اكتب هذا المفتاح في التطبيق'),el('span',{class:'ag-key'},[el('code',{text:sec}),cp])])]}
+  const inp=codeInput();inp.className='ag-code';inp.removeAttribute('style');
+  const er=el('div',{class:'er',role:'alert'}),b=el('button',{type:'submit',class:'ag-go',text:F.ok.length?'تحقق':'تفعيل والدخول'}),
    cancel=el('a',{href:'#',text:'خروج'}),
-   f=el('form',{id:'ag-m',novalidate:''},[...head,el('label',{},[document.createTextNode('الرمز'),inp]),er,b,el('small',{},[cancel])]);
-  g.appendChild(f);setTimeout(()=>inp.focus(),30);
+   f=el('form',{id:'ag-m',class:'ag-card',novalidate:''},[...head,el('label',{},[document.createTextNode('رمز التحقق'),inp]),er,b,el('small',{},[cancel])]);
+  host.appendChild(f);setTimeout(()=>inp.focus(),30);
   return new Promise(res=>{const done=v=>{f.remove();keepH.forEach(([n,h])=>{n.hidden=h});res(v)};
    cancel.addEventListener('click',e=>{e.preventDefault();done('out')});
+   inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);if(inp.value.length===6)f.requestSubmit?f.requestSubmit():b.click()});
    f.addEventListener('submit',async e=>{e.preventDefault();const code=inp.value.replace(/\D/g,'');if(code.length!==6){er.textContent='اكتب الرمز كاملاً (6 أرقام).';return}
-    b.disabled=true;const t0=b.textContent;b.textContent='لحظة...';er.textContent='';const v=await verify(fid,code);b.disabled=false;b.textContent=t0;
+    if(b.disabled)return;b.disabled=true;const t0=b.textContent;b.textContent='لحظة...';er.textContent='';const v=await verify(fid,code);b.disabled=false;b.textContent=t0;
     if(v.ok&&S().aal==='aal2')return done('ok');er.textContent=errMsg(v);inp.select()})})};
 
  /* setup from the account menu */
@@ -59,7 +67,7 @@
   for(const u of F.un)await S().auth('factors/'+u.id,{m:'DELETE'});
   const r=await S().auth('factors',{m:'POST',b:{factor_type:'totp',friendly_name:'Ettqan '+new Date().toISOString().slice(0,16),issuer:'Ettqan'}});if(!box)return;
   if(!r.ok||!r.data||!r.data.totp){const c=shell(L('المصادقة الثنائية','Two-step sign-in'),[P(errMsg(r))]);const x=btn(L('إغلاق','Close'));x.onclick=close;c.appendChild(x);return}
-  const fid=r.data.id,src=qrSrc(r.data.totp.qr_code),sec=String(r.data.totp.secret||''),inp=codeInput(),er=ER(),ok=btn(L('تفعيل','Turn on'),1),x=btn(L('إلغاء','Cancel'));
+  const fid=r.data.id,src=qrOf(r.data.totp),sec=String(r.data.totp.secret||''),inp=codeInput(),er=ER(),ok=btn(L('تفعيل','Turn on'),1),x=btn(L('إلغاء','Cancel'));
   inp.style.cssText+=';height:46px;border:1px solid var(--line,#e7e1d6);border-radius:10px;width:100%;box-sizing:border-box';
   shell(L('ربط تطبيق المصادقة','Link an authenticator app'),[
    P(L('1. افتح Google Authenticator أو Microsoft Authenticator في جوالك وامسح هذا الرمز.','1. Open Google Authenticator or Microsoft Authenticator on your phone and scan this code.')),
