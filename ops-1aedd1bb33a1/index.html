@@ -1232,28 +1232,68 @@ body:has(#vab) .demo{bottom:56px}
 </style>
 </head>
 <body><div id="adm-gate" role="dialog" aria-modal="true" aria-labelledby="ag-h" dir="rtl"><style>
-#adm-gate{position:fixed;inset:0;z-index:99999;background:#202940;display:grid;place-items:center;padding:20px;font-family:var(--n),"IBM Plex Sans Arabic",Tahoma,sans-serif}
-#adm-gate form,#adm-gate .ag-wait{width:min(420px,100%);background:#fff;border-radius:20px;padding:32px;display:grid;gap:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
-#adm-gate img{height:44px;width:auto;justify-self:start;filter:invert(1) sepia(1) saturate(3) hue-rotate(5deg) brightness(.75)}
-#adm-gate h1{font:700 1.5rem/1.3 var(--h),var(--n),sans-serif;color:#202940;margin:0}
-#adm-gate p{margin:0;color:#5d6477;font-size:.92rem;line-height:1.7}
-#adm-gate label{font-weight:600;color:#1d2333;font-size:.9rem;display:grid;gap:6px}
-#adm-gate input{height:48px;border:1px solid #e7e1d6;border-radius:10px;padding:0 14px;font:1rem inherit;direction:ltr;color:#1d2333;background:#fff}
-#adm-gate input:focus{outline:2px solid #b58849;outline-offset:1px}
-#adm-gate button{height:50px;border:0;border-radius:10px;background:#b58849;color:#fff;font:700 1rem inherit;cursor:pointer}
+#adm-gate{position:fixed;inset:0;z-index:99999;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:#f8f5ef;font-family:var(--b),"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#1d2333;overflow:auto}
+#adm-gate [hidden]{display:none!important}
+#adm-gate svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ag-main{display:grid;place-items:center;padding:48px 24px;min-height:100%}
+.ag-art{position:relative;overflow:hidden;color:#fff;background:#202940 url(../img/hero-palace.webp) 50% 100%/cover no-repeat;display:flex;flex-direction:column;gap:clamp(28px,6vh,64px);padding:clamp(28px,4vw,56px)}
+.ag-art::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#202940 0%,rgba(32,41,64,.97) 42%,rgba(32,41,64,.72) 72%,rgba(32,41,64,.45) 100%)}
+.ag-art::after{content:"";position:absolute;inset:auto -120px -160px auto;width:420px;height:420px;border-radius:50%;border:1px solid rgba(211,174,116,.25);box-shadow:0 0 0 60px rgba(211,174,116,.04),0 0 0 140px rgba(211,174,116,.03)}
+.ag-art>*{position:relative;z-index:1}
+.ag-art .ag-brand{height:64px;width:auto;align-self:flex-start}
+#adm-gate .ag-art h2{color:#fff;font:400 clamp(1.9rem,2.7vw,2.6rem)/1.3 var(--h),serif;margin:0 0 14px}
+.ag-art h2 em{font-style:normal;color:#d3ae74}
+#adm-gate .ag-art .ag-lead{margin:0;color:rgba(255,255,255,.86);font-size:1rem;line-height:1.85;max-width:40ch}
+.ag-feats{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:12px;max-width:380px}
+.ag-feats li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:.92rem}
+.ag-feats li svg{color:#d3ae74}
+.ag-foot{margin-top:auto;font-size:.8rem;color:rgba(255,255,255,.75);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.ag-card{width:min(440px,100%);display:grid;gap:18px;animation:agin .6s cubic-bezier(.22,1,.36,1)}
+.ag-card .ag-logo{display:none;height:40px;width:auto;filter:invert(1) sepia(1) saturate(3) hue-rotate(5deg) brightness(.75)}
+.ag-eye{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;letter-spacing:.02em;color:#8a6633;background:#f1e7d6;border-radius:999px;padding:6px 12px;justify-self:start}
+.ag-eye svg{width:15px;height:15px}
+#adm-gate h1{font:400 clamp(1.8rem,2.6vw,2.3rem)/1.25 var(--h),serif;color:#202940;margin:0}
+#adm-gate p{margin:0;color:#5d6477;font-size:.95rem;line-height:1.8}
+#adm-gate label{font-weight:600;color:#1d2333;font-size:.9rem;display:grid;gap:8px}
+.ag-in{position:relative;display:flex;align-items:center}
+.ag-in>svg{position:absolute;inset-inline-start:14px;color:#9aa0ae;pointer-events:none}
+#adm-gate input{width:100%;box-sizing:border-box;height:52px;border:1px solid #e2dacb;border-radius:12px;padding:0 46px;font:500 1rem var(--b),sans-serif;direction:ltr;text-align:right;color:#1d2333;background:#fff;transition:border-color .2s,box-shadow .2s}
+#adm-gate input::placeholder{color:#b3b7c2}
+#adm-gate input:focus{outline:0;border-color:#b58849;box-shadow:0 0 0 4px rgba(181,136,73,.16)}
+.ag-in:focus-within>svg{color:#b58849}
+.ag-tg{position:absolute;inset-inline-end:6px;width:40px;height:40px;border:0;border-radius:9px;background:none;color:#9aa0ae;display:grid;place-items:center;cursor:pointer}
+.ag-tg:hover,.ag-tg[aria-pressed="true"]{color:#b58849;background:#f6efe3}
+#adm-gate button.ag-go{height:54px;border:0;border-radius:12px;background:linear-gradient(135deg,#c39758,#a87b3e);color:#fff;font:700 1rem var(--b),sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 30px -14px rgba(168,123,62,.9);transition:transform .15s,box-shadow .2s,filter .2s}
+#adm-gate button.ag-go:hover{filter:brightness(1.05);box-shadow:0 18px 36px -14px rgba(168,123,62,1)}
+#adm-gate button.ag-go:active{transform:scale(.985)}
 #adm-gate button:disabled{opacity:.7;cursor:progress}
 #adm-gate .er{color:#b42318;font-size:.88rem;min-height:1.2em}
-#adm-gate small{color:#5d6477;font-size:.8rem;text-align:center}#adm-gate small a{color:#8a6633}
-#adm-gate .ag-wait{justify-items:center;text-align:center}
-#adm-gate .ag-sp{width:34px;height:34px;border:3px solid #e7e1d6;border-top-color:#b58849;border-radius:50%;animation:agsp 1s linear infinite}
-#adm-gate [hidden]{display:none!important}
-@keyframes agsp{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){#adm-gate .ag-sp{animation-duration:3s}}
-</style><div class="ag-wait" id="ag-w" role="status"><span class="ag-sp" aria-hidden="true"></span><p id="ag-wt">جارٍ التحقق من الدخول...</p></div>
-<form id="ag-f" novalidate hidden><img id="ag-logo" alt="إتقان"><h1 id="ag-h">لوحة تحكم إتقان</h1><p>دخول المشرفين فقط.</p>
-<label>البريد الإلكتروني<input id="ag-e" type="email" autocomplete="username" required></label>
-<label>كلمة المرور<input id="ag-p" type="password" autocomplete="current-password" required></label>
-<span class="er" id="ag-er" role="alert"></span><button type="submit" id="ag-b">دخول</button><small><a href="../">موقع الطالب</a></small></form>
-<script src="js/admin-3.js?v=50667f9c"></script></div>
+#adm-gate .er:empty{min-height:0}
+.ag-sec{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.8rem;color:#7b8193;border-top:1px solid #e7e1d6;padding-top:16px}
+.ag-sec svg{width:15px;height:15px;color:#2f7d5b}
+#adm-gate small{color:#5d6477;font-size:.85rem;text-align:center}
+#adm-gate small a{color:#8a6633;font-weight:600;text-decoration:none}#adm-gate small a:hover{text-decoration:underline}
+.ag-wait{justify-items:center;text-align:center}
+.ag-sp{width:38px;height:38px;border:3px solid #e7e1d6;border-top-color:#b58849;border-radius:50%;animation:agsp 1s linear infinite}
+.ag-steps{display:flex;gap:6px}.ag-steps i{height:4px;flex:1;border-radius:4px;background:#e7e1d6}.ag-steps i.on{background:#b58849}
+.ag-qr{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#fff;border:1px solid #e7e1d6;border-radius:16px;padding:14px}
+.ag-qr img{width:150px;height:150px;border-radius:10px;background:#fff;image-rendering:pixelated}
+.ag-qr ol{margin:0;padding-inline-start:18px;color:#5d6477;font-size:.86rem;line-height:1.9}
+.ag-key{display:flex;align-items:center;gap:8px;background:#fff;border:1px dashed #d8cdb9;border-radius:12px;padding:8px 8px 8px 12px}
+.ag-key code{flex:1;font:600 .82rem ui-monospace,Consolas,monospace;letter-spacing:.06em;color:#202940;word-break:break-all;direction:ltr;text-align:left;user-select:all}
+.ag-key button{height:34px;padding:0 12px;border:1px solid #e2dacb;border-radius:8px;background:#f8f5ef;color:#8a6633;font:600 .8rem var(--b),sans-serif;cursor:pointer;white-space:nowrap}
+#adm-gate input.ag-code{padding:0 14px;text-align:center;letter-spacing:.6em;font:600 1.5rem ui-monospace,Consolas,monospace;height:60px}
+@keyframes agsp{to{transform:rotate(1turn)}}@keyframes agin{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.ag-sp{animation-duration:3s}.ag-card{animation:none}}
+@media (max-width:900px){#adm-gate{grid-template-columns:1fr}.ag-art{display:none}.ag-card .ag-logo{display:block}}
+@media (max-width:420px){.ag-qr{grid-template-columns:1fr;justify-items:center}}
+</style><div class="ag-main" id="ag-main"><div class="ag-card ag-wait" id="ag-w" role="status"><span class="ag-sp" aria-hidden="true"></span><p id="ag-wt">جارٍ التحقق من الدخول...</p></div>
+<form id="ag-f" class="ag-card" novalidate hidden><img id="ag-logo" class="ag-logo" alt="إتقان"><span class="ag-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>دخول المشرفين</span><div><h1 id="ag-h">أهلاً بعودتك</h1><p>سجّل دخولك لإدارة الدورات والطلاب والطلبات.</p></div>
+<label for="ag-e">البريد الإلكتروني<span class="ag-in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="ag-e" type="email" autocomplete="username" placeholder="name@ettqan.com" required></span></label>
+<label for="ag-p">كلمة المرور<span class="ag-in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="ag-p" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" class="ag-tg" id="ag-tg" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+<span class="er" id="ag-er" role="alert"></span><button type="submit" id="ag-b" class="ag-go">دخول</button><div class="ag-sec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>اتصال مشفّر · محمي بالتحقق الثنائي</div><small><a href="../">العودة إلى موقع الطالب</a></small></form></div>
+<aside class="ag-art" aria-hidden="true"><img class="ag-brand" src="../img/logo-gold.webp" alt=""><div><h2>نطوّر المؤسسة<br><em>بتمكين الفرد</em></h2><p class="ag-lead">لوحة تحكم منصة إتقان للتدريب: الدورات والطلاب والطلبات والشهادات في مكان واحد.</p><ul class="ag-feats"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>تحقق ثنائي إلزامي لكل مشرف</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>صلاحيات حسب الدور: مالك، محرر، عرض فقط</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg>اتصال مشفّر وبيانات محمية في الخادم</li></ul></div><div class="ag-foot">إتقان للاستشارات وإدارة المشاريع والتدريب · مسقط، سلطنة عُمان</div></aside>
+<script src="js/admin-3.js?v=e1776a51"></script></div>
 
 <div id="adm" class="app"></div>
 <div id="sroot" class="sapp hide"></div>
@@ -1265,7 +1305,7 @@ body:has(#vab) .demo{bottom:56px}
 <script src="js/admin-4.js?v=a3c38c27"></script>
 <script src="js/admin-5.js?v=30c0bed4"></script>
 <script src="js/admin-6.js?v=d7521d12"></script>
-<script src="js/admin-mfa.js?v=39590000"></script><script src="js/admin-roles.js?v=ab507447"></script>
+<script src="js/admin-mfa.js?v=dc5eee90"></script><script src="js/admin-roles.js?v=ab507447"></script>
 <script src="js/admin-7.js?v=c69693c9"></script>
 <script src="js/admin-8.js?v=ff2611ac"></script>
 </body>
