@@ -6,8 +6,12 @@ window.SBC=(url,key,store)=>{let ses=null,OUT=null,refreshing=null;
  const keep=s=>{ses=s?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:+s.expires_at||Math.floor(Date.now()/1000)+(+s.expires_in||3600)}:null;try{ses?localStorage.setItem(store,JSON.stringify(ses)):localStorage.removeItem(store)}catch(e){}};
  const jwtKey=/^eyJ/.test(key);
  const req=async(path,o={})=>{let r;const h={apikey:key,'Content-Type':'application/json',...(o.h||{})};if(DK&&path.startsWith('/rest/'))h['x-etq-dev']=DK;const tk=o.tok||(jwtKey?key:'');if(tk)h.Authorization='Bearer '+tk;
-  const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),20000);
-  try{r=await fetch(url+path,{method:o.m||'GET',headers:h,body:o.b===undefined?undefined:JSON.stringify(o.b),signal:ac?ac.signal:undefined})}catch(e){return {ok:false,status:0,err:'network'}}finally{tm&&clearTimeout(tm)}
+  /* 20s timeout per try; reads (GET) get one retry after a network error or a 502/503/504 */
+  const get=(o.m||'GET')==='GET';
+  for(let n=0;;n++){const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),20000);
+   try{r=await fetch(url+path,{method:o.m||'GET',headers:h,body:o.b===undefined?undefined:JSON.stringify(o.b),signal:ac?ac.signal:undefined})}catch(e){r=null}finally{tm&&clearTimeout(tm)}
+   if(get&&n<1&&(!r||r.status===502||r.status===503||r.status===504)){await new Promise(z=>setTimeout(z,700+Math.random()*600));continue}break}
+  if(!r)return {ok:false,status:0,err:'network'};
   let tx='';try{tx=await r.text()}catch(e){}let d=null;try{d=tx?JSON.parse(tx):null}catch(e){d=tx}
   return {ok:r.ok,status:r.status,data:d,err:r.ok?null:((d&&(d.error_code||d.code||d.error))||('http_'+r.status)),msg:(d&&(d.message||d.msg||d.error_description))||''}};
  const token=async()=>{if(!ses)return null;if(ses.expires_at*1000-Date.now()>60e3)return ses.access_token;
