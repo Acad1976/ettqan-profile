@@ -48,5 +48,9 @@
  const wait=setInterval(()=>{if(!document.getElementById('adm-gate')){clearInterval(wait);banner()}},1500);
  /* the mock-up student preview is not part of the live dashboard: send its links back to the dashboard */
  const noS=()=>{if(/^#\/s(\/|$)/.test(location.hash))location.replace('#/home')};noS();addEventListener('hashchange',noS);
+ /* sign the admin out after 30 minutes with no activity (shared across tabs) */
+ const IDLE=30*60*1000,AK='etq-adm-act',mark=()=>{try{localStorage.setItem(AK,String(Date.now()))}catch(e){}};
+ let lastMark=0;['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(n-lastMark>15000){lastMark=n;mark()}},{passive:true,capture:true}));mark();
+ setInterval(()=>{if(document.getElementById('adm-gate'))return;let a=0;try{a=+localStorage.getItem(AK)||0}catch(e){}if(a&&Date.now()-a>IDLE){const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.a='signOut';document.body.appendChild(b);b.click()}},60000);
  window.ETQ_ROLES={open};
 })();
