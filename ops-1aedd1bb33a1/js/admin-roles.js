@@ -46,5 +46,7 @@
  const banner=async()=>{if(!S()||!S().ses)return;const r=await S().rpc('admin_status');if(!r.ok||!r.data)return;ME=r.data;
   if(ME.role==='viewer'&&!document.getElementById('etq-ro')){document.body.appendChild(el('div',{id:'etq-ro',role:'status',dir:'rtl',style:'position:fixed;bottom:14px;inset-inline-start:14px;z-index:9000;background:#202940;color:#fff;padding:8px 14px;border-radius:10px;font-size:.85rem;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)',text:L('صلاحيتك عرض فقط. أي تعديل ما يتحفظ.','You have view-only access. Changes are not saved.')}))}};
  const wait=setInterval(()=>{if(!document.getElementById('adm-gate')){clearInterval(wait);banner()}},1500);
+ /* the mock-up student preview is not part of the live dashboard: send its links back to the dashboard */
+ const noS=()=>{if(/^#\/s(\/|$)/.test(location.hash))location.replace('#/home')};noS();addEventListener('hashchange',noS);
  window.ETQ_ROLES={open};
 })();
