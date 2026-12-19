@@ -741,6 +741,7 @@
    m=v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);if(m)return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0';return ''};
   const medLoad=async cid=>{if(MED[cid]||medBusy[cid])return;medBusy[cid]=true;try{const r=await sb.rpc('lesson_media',{p_cid:cid});if(r.ok&&r.data&&typeof r.data==='object'){MED[cid]=r.data;medShow()}}finally{medBusy[cid]=false}};
   const medShow=()=>{const p=parse(location.hash);if(!p||p[0]!=='learn')return;const pc=pcOf(p[1]);if(!pc||!MED[pc.id])return;const n=+(PG.learn.dataset.i||0),it=its(pc)[n],box=PG.learn.querySelector('.ln-video:not(.isq)');if(!it||!box)return;
+   if(ST.u&&it.type!=='quiz'){const ok=vwKey(pc.id,it.id),ov=VW[ok]=VW[ok]||{w:0};if(!ov.open&&!ov.asked){ov.asked=1;sb.rpc('lesson_open',{p_cid:pc.id,p_lid:it.id}).then(r=>{if(r.ok&&r.data)ov.open=+r.data||Date.now()}).catch(()=>{})}}
    const src=vimeoSrc(MED[pc.id][it.id]);if(!src||box.dataset.src===src)return;box.dataset.src=src;box.classList.add('has-v');
    box.innerHTML=`<iframe src="${esc(src)}" title="${esc(tx2(it.title,L()))}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="ln-wm">${esc(ST.u?ST.u.e:'')}</span>`;vwOpen(pc.id,it,box)};
   /* lesson watch tracking: the server records when the lesson was opened; Vimeo reports real playback */
