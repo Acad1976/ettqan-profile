@@ -78,7 +78,8 @@
  const lTitle=(x)=>x.tt?`<bdi dir="ltr">${esc(x.tt)}</bdi>`:`${t('الدرس','Lesson')} ${x.j+1}`;
  const prog=k=>{const c=BY[k],o=ST.own[k];if(!c||!o)return 0;return Math.round(o.done.length/c.lec*100)};
  const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
- const avi=()=>ST.u&&ST.u.pic?`<img src="${ST.u.pic}" alt="">`:esc(first(ST.u&&ST.u.n)[0]||'');
+ const okPic=p=>typeof p==='string'&&p.length<400000&&/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(p);
+ const avi=()=>ST.u&&okPic(ST.u.pic)?`<img src="${esc(ST.u.pic)}" alt="">`:esc(first(ST.u&&ST.u.n)[0]||'');
  /* header account button */
  const acct=document.querySelector('.acct');
  const hdr=()=>{if(!acct)return;if(ST.u){acct.href='#account';acct.classList.add('in');acct.setAttribute('aria-label',t('حسابي','My account'));acct.innerHTML=`<i aria-hidden="true">${avi()}</i><span>${esc(first(ST.u.n))}</span>`}else{acct.href='#login';acct.classList.remove('in');acct.setAttribute('aria-label',t('تسجيل الدخول','Sign in'));acct.innerHTML=SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/>')+`<span>${t('دخول','Sign in')}</span>`}};
