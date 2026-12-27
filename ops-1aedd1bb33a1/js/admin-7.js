@@ -184,7 +184,7 @@
  const fail=m=>{$('ag-w').hidden=true;$('ag-f').hidden=false;$('ag-er').textContent=m};
  const out=()=>{sb.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
  /* only accounts listed as admins get to the code step; every admin must pass it */
- const pre=async()=>{const r=await sb.rpc('admin_status');if(!r.ok)return r.status===0?'net':'ok';return r.data&&r.data.member?'ok':'no'};
+ const pre=async()=>{const r=await sb.rpc('admin_status');if(!r.ok)return r.status===0?'net':r.status===401?'out':'ok';return r.data&&r.data.member?'ok':'no'};
  const MFAERR='تعذّر تشغيل التحقق الثنائي. أعد تحميل الصفحة، ولو تكرر تواصل مع الدعم الفني.';
  const mfa=async()=>{const p=await pre();if(p!=='ok')return p;return window.ETQ_MFA?window.ETQ_MFA.gate():'err'};
  const check=async()=>{const r=await sb.rpc('is_admin');if(!r.ok)return r.status===0?'net':'no';return r.data===true?'ok':'no'};
@@ -199,7 +199,7 @@
   $('ag-f').hidden=true;$('ag-w').hidden=false;go()});
  (async()=>{try{localStorage.removeItem('etq-adm')}catch(e){}
   if(!sb.ses){if(purge())return;fail('');$('ag-e').focus();return}
-  const m=await mfa();if(m==='out'||m==='no'){sb.signOut();fail('');$('ag-e').focus();return}if(m==='net'){fail('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.');return}if(m==='err'){sb.signOut();fail(MFAERR);return}
+  const m=await mfa();if(m==='out'||m==='no'){sb.signOut();if(purge())return;fail('');$('ag-e').focus();return}if(m==='net'){fail('ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.');return}if(m==='err'){sb.signOut();if(purge())return;fail(MFAERR);return}
   const c=await check();if(c==='ok')return go();if(c==='no'){sb.signOut();if(purge())return;}fail(c==='net'?'ما قدرنا نتصل بالخادم. تأكد من الإنترنت وحاول مرة ثانية.':'');$('ag-e').focus()})();
 })();
 
